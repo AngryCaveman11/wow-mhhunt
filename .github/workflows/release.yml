@@ -1,0 +1,43 @@
+name: Publier MHHunt
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  paquet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construire le zip
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          DOSSIER="$RUNNER_TEMP/paquet"
+          mkdir -p "$DOSSIER/MHHunt"
+          rsync -a \
+            --exclude '.git' --exclude '.github' --exclude '.gitignore' --exclude '.pkgmeta' \
+            --exclude 'README.md' --exclude 'familles.txt' --exclude 'captures' \
+            --exclude 'Sons/tampon.ogg' --exclude 'Textures/chrono2.tga' \
+            --exclude 'Textures/fond_ancien.tga' --exclude 'Textures/tampon_*.tga' \
+            --exclude 'Textures/UI/tampon_*.tga' --exclude 'Textures/UI/sceau_*.tga' \
+            --exclude 'Textures/UI/pris_*.tga' --exclude 'Textures/UI/avis_soleil.tga' \
+            --exclude 'Textures/UI/annonce_filet.tga' --exclude 'Textures/UI/annonce_fond.tga' \
+            --exclude 'Textures/UI/emblemes_anciens' \
+            ./ "$DOSSIER/MHHunt/"
+          cd "$DOSSIER"
+          zip -qr "$GITHUB_WORKSPACE/MHHunt-$VERSION-forever.zip" MHHunt
+
+      - name: Publier la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ZIP="MHHunt-${GITHUB_REF_NAME#v}-forever.zip"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP" --title "MHHunt ${GITHUB_REF_NAME#v}" --notes-file CHANGELOG.md
+          fi

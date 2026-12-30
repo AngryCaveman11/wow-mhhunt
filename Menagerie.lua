@@ -22,6 +22,7 @@ local MeteoActuelle  = MHH_MeteoActuelle   -- météo réelle du client
 local pageMenagerie = CreateFrame("Frame", nil, carnet)
 MHH_pageMenagerie = pageMenagerie -- expose : AfficherOnglet (mhhunt.lua) l affiche/cache
 pageMenagerie:SetAllPoints()
+if MHH_Remonter then MHH_Remonter(pageMenagerie) end
 pageMenagerie:Hide()
 
 -- v0.112 : CADREUR 4 TEXTURES — SetBackdrop ne s'affiche pas sur
@@ -51,26 +52,15 @@ end
 -- invisible — retour utilisateur « ils font collés »).
 -- Retourne une FRAME : SetSize/SetPoint/Show/Hide marchent comme sur
 -- l'ancienne texture, le code d'errance n'a pas changé.
+-- Orientation des modèles en marche : 0 = face caméra, +1,57 = profil droit
+MHH_PROFIL_MARCHE = 1.25
 MHH_OmbrePlate = function(parent)
     local f = CreateFrame("Frame", nil, parent)
     f:EnableMouse(false)
-    -- v0.156 : RECETTE GOBLIN v0.155, VALIDÉE EN JEU — tout en couche
-    -- ARTWORK (seule couche confirmée visible sur ce client, retour :
-    -- « on en a une ! »). Disparaissent : le TGA (jamais rendu) et le
-    -- rectangle noir PLEIN alpha 1 (c'était LUI qu'on voyait sur les
-    -- pensionnaires, dur et carré). 4 plans empilés par ancres : le
-    -- dégradé suit n'importe quel SetSize fait après création.
-    local function bande(ix, iy, al)
-        local b = f:CreateTexture(nil, "ARTWORK")
-        b:SetPoint("TOPLEFT", f, "TOPLEFT", ix, iy)
-        b:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -ix, -iy)
-        b:SetColorTexture(0, 0, 0, al)
-        return b
-    end
-    bande(0, 0, 0.06)   -- halo large
-    bande(1, 0, 0.12)
-    bande(3, 0, 0.18)
-    bande(5, 1, 0.26)   -- coeur (cumul ~0,49 : doux)
+    local t = f:CreateTexture(nil, "ARTWORK")
+    t:SetTexture("Interface\\AddOns\\MHHunt\\Textures\\UI\\ombre.tga")
+    t:SetPoint("TOPLEFT", f, "TOPLEFT", -4, 3)
+    t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 4, -3)
     return f
 end
 
@@ -105,12 +95,12 @@ local mtpFond = MHH_menagerieTitrePlaque:CreateTexture(nil, "BACKGROUND")
 mtpFond:SetAllPoints()
 mtpFond:SetColorTexture(0.42, 0.35, 0.20, 0.95)
 MHH_Cadrer(MHH_menagerieTitrePlaque, 0.85, 0.68, 0.25, 0.35, 1) -- v0.113 discret
-MHH_menagerieTitre = MHH_menagerieTitrePlaque:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+MHH_menagerieTitre = MHH_menagerieTitrePlaque:CreateFontString(nil, "OVERLAY", "MHHFontNormal")
 -- RETOUR DE TEST : « GameFontNormalLarge » n'existe PAS en Vanilla 1.12 —
 -- le titre ne se rendait plus. On garde GameFontNormal et on grossit la
 -- police via SetFont (fichier TTF du client), avec repli silencieux.
 pcall(function()
-    MHH_menagerieTitre:SetFont("Fonts\\FRIZQT__.TTF", 16)
+    MHH_Police(MHH_menagerieTitre, 16)
 end)
 MHH_menagerieTitre:SetPoint("CENTER", MHH_menagerieTitrePlaque, "CENTER", 11, 0)
 MHH_menagerieTitre:SetText(L("|cffffd100MÉNAGERIE|r"))
@@ -141,7 +131,7 @@ MHH_iconeViande:SetSize(18, 18)
 MHH_iconeViande:SetPoint("LEFT", 8, 0)
 MHH_iconeViande:SetTexture("Interface\\Icons\\INV_Misc_Food_17")
 MHH_ctViande = MHH_plaqueViande:CreateFontString(nil, "OVERLAY")
-MHH_ctViande:SetFont("Fonts\\FRIZQT__.TTF", 12)
+MHH_Police(MHH_ctViande, 12)
 MHH_ctViande:SetTextColor(0.98, 0.85, 0.45, 1)
 MHH_ctViande:SetShadowColor(0, 0, 0, 1)
 MHH_ctViande:SetShadowOffset(1, -1)
@@ -162,7 +152,7 @@ ppIcone:SetSize(18, 18)
 ppIcone:SetPoint("LEFT", 8, 0)
 ppIcone:SetTexture("Interface\\Icons\\Ability_Hunter_BeastTaming")
 MHH_ctPension = MHH_plaquePension:CreateFontString(nil, "OVERLAY")
-MHH_ctPension:SetFont("Fonts\\FRIZQT__.TTF", 11)
+MHH_Police(MHH_ctPension, 11)
 MHH_ctPension:SetTextColor(0.98, 0.85, 0.45, 1)
 MHH_ctPension:SetShadowColor(0, 0, 0, 1)
 MHH_ctPension:SetShadowOffset(1, -1)
@@ -245,16 +235,16 @@ do
     hudFond:SetColorTexture(0.06, 0.05, 0.04, 0.62) -- v0.118k : transparent
     MHH_Cadrer(MHH_hudRanch, 0.85, 0.68, 0.25, 0.35, 1) -- v0.113 discret
     MHH_hudRanch.l1 = MHH_hudRanch:CreateFontString(nil, "OVERLAY")
-    MHH_hudRanch.l1:SetFont("Fonts\\FRIZQT__.TTF", 10)
+    MHH_Police(MHH_hudRanch.l1, 10)
     MHH_hudRanch.l1:SetTextColor(1, 0.82, 0.4, 1)
     MHH_hudRanch.l1:SetPoint("TOPLEFT", 10, -6)  -- v0.119c : à gauche, la place à droite est au bouton
     MHH_hudRanch.l2 = MHH_hudRanch:CreateFontString(nil, "OVERLAY")
-    MHH_hudRanch.l2:SetFont("Fonts\\FRIZQT__.TTF", 10)
+    MHH_Police(MHH_hudRanch.l2, 10)
     MHH_hudRanch.l2:SetTextColor(0.8, 0.74, 0.55, 1)
     -- v0.155 : lignes CENTRÉES (retour : marge à droite dans l encart)
     MHH_hudRanch.l2:SetPoint("TOP", MHH_hudRanch, "TOP", 0, -6)
     MHH_hudRanch.l3 = MHH_hudRanch:CreateFontString(nil, "OVERLAY")
-    MHH_hudRanch.l3:SetFont("Fonts\\FRIZQT__.TTF", 10)
+    MHH_Police(MHH_hudRanch.l3, 10)
     MHH_hudRanch.l3:SetTextColor(0.8, 0.74, 0.55, 1)
     MHH_hudRanch.l3:SetPoint("TOP", MHH_hudRanch, "TOP", 0, -19)
     local hudNourrir = CreateFrame("Button", nil, MHH_hudRanch)
@@ -265,7 +255,7 @@ do
     -- de marge de chaque côté (Liste suit Nourrir tout, ancre relative).
     hudNourrir:SetPoint("BOTTOMLEFT", 11, 4)
     hudNourrir:SetText("Nourrir tout")
-    hudNourrir:SetNormalFontObject("GameFontHighlightSmall")
+    hudNourrir:SetNormalFontObject("MHHFontHighlightSmall")
     local hnFond = hudNourrir:CreateTexture(nil, "BACKGROUND")
     hnFond:SetAllPoints()
     hnFond:SetColorTexture(0.42, 0.35, 0.20, 0.55)
@@ -291,7 +281,7 @@ do
         local n = 0
         for _, m in pairs(MHH_DB.menagerie) do
             local d = time() - (m.nourri or m.capture or time())
-            if d >= 86400 then
+            if d >= 86400 and not m.expedition then
                 -- v0.118o : chaque repas CONSOMME une viande — la
                 -- ressource de la chasse/cuisine sert enfin à quelque
                 -- chose. Plus de stock = nourrissage interrompu.
@@ -302,9 +292,9 @@ do
                     break
                 end
                 MHH_DB.viande = MHH_DB.viande - 1
-                m.nourri = time()
+                MHH_Soigner(m, 4)
+                m.nourri, m.dernierRepas = time(), time()
                 m.repas = (m.repas or 0) + 1   -- v0.144 : stat « repas donnés »
-                m.affinite = math.min(100, (m.affinite or 0) + 4)
                 n = n + 1
             end
         end
@@ -318,12 +308,12 @@ do
     hudNourrir:SetScript("OnEnter", function(self)
         hnFond:SetColorTexture(0.55, 0.46, 0.26, self.actif and 0.85 or 0.45)
         self:SetNormalFontObject(self.actif
-            and "GameFontYellowSmall" or "GameFontDisableSmall")
+            and "MHHFontYellowSmall" or "MHHFontDisableSmall")
     end)
     hudNourrir:SetScript("OnLeave", function(self)
         hnFond:SetColorTexture(0.42, 0.35, 0.20, self.actif and 0.55 or 0.30)
         self:SetNormalFontObject(self.actif
-            and "GameFontHighlightSmall" or "GameFontDisableSmall")
+            and "MHHFontHighlightSmall" or "MHHFontDisableSmall")
     end)
 end
 -- ============================================================
@@ -364,15 +354,15 @@ do
     fp.icone:SetPoint("TOPLEFT", 10, -8)
     fp.icone:SetTexture("Interface\\Icons\\Ability_Hunter_BeastTaming")
     fp.titre = fp:CreateFontString(nil, "OVERLAY")
-    fp.titre:SetFont("Fonts\\FRIZQT__.TTF", 12)
+    MHH_Police(fp.titre, 12)
     fp.titre:SetTextColor(1, 0.82, 0.4, 1)
     fp.titre:SetPoint("TOPLEFT", 34, -7)
     fp.etat = fp:CreateFontString(nil, "OVERLAY")
-    fp.etat:SetFont("Fonts\\FRIZQT__.TTF", 10)
+    MHH_Police(fp.etat, 10)
     fp.etat:SetTextColor(0.8, 0.74, 0.55, 1)
     fp.etat:SetPoint("TOPLEFT", 34, -26)
     fp.affinite = fp:CreateFontString(nil, "OVERLAY")
-    fp.affinite:SetFont("Fonts\\FRIZQT__.TTF", 10)
+    MHH_Police(fp.affinite, 10)
     fp.affinite:SetTextColor(0.8, 0.74, 0.55, 1)
     fp.affinite:SetPoint("TOPLEFT", 34, -42) -- v0.144 : décalée à droite, alignée sur État
     local btnNourrir = CreateFrame("Button", nil, fp)
@@ -382,7 +372,7 @@ do
     -- boutons dans une fiche de 200 -> 37 px de chaque côté.
     btnNourrir:SetPoint("BOTTOMLEFT", 37, 10)
     btnNourrir:SetText("Nourrir")
-    btnNourrir:SetNormalFontObject("GameFontHighlightSmall")
+    btnNourrir:SetNormalFontObject("MHHFontHighlightSmall")
     local bnf = btnNourrir:CreateTexture(nil, "BACKGROUND")
     bnf:SetAllPoints()
     bnf:SetColorTexture(0.42, 0.35, 0.20, 0.95)
@@ -415,7 +405,7 @@ do
     -- v0.149 : GROUPLÉS (retour : trop d'écart) — Relâcher collé à Nourrir
     btnRelacher:SetPoint("BOTTOMLEFT", btnNourrir, "BOTTOMRIGHT", 6, 0)
     btnRelacher:SetText("Relâcher")
-    btnRelacher:SetNormalFontObject("GameFontHighlightSmall")
+    btnRelacher:SetNormalFontObject("MHHFontHighlightSmall")
     local brlFond = btnRelacher:CreateTexture(nil, "BACKGROUND")
     brlFond:SetAllPoints()
     brlFond:SetColorTexture(0.30, 0.18, 0.12, 0.75)
@@ -456,7 +446,7 @@ do
     -- « pas tout à fait centré, décale à droite »). On vide le texte
     -- natif et on pose NOTRE FontString, centré +1 px.
     btnFermer:SetText("")
-    local xf = btnFermer:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local xf = btnFermer:CreateFontString(nil, "OVERLAY", "MHHFontHighlightSmall")
     xf:SetPoint("CENTER", btnFermer, "CENTER", 1, 0)
     xf:SetText("X")
     local bff = btnFermer:CreateTexture(nil, "BACKGROUND")
@@ -578,10 +568,11 @@ MHH_ombreBatiment.bandes = {}
 -- v0.155 : couche ARTWORK (retour : « toujours pas d ombre ») —
 -- sur ce client, dans cet enclos, BACKGROUND ne rend pas ; les TGA
 -- des batiments (ARTWORK) sont visibles, eux.
-for bI = 1, 5 do
-    local bt = MHH_ombreBatiment:CreateTexture(nil, "ARTWORK")
-    bt:SetColorTexture(0, 0, 0, ({ 0.14, 0.22, 0.30, 0.22, 0.14 })[bI])
-    MHH_ombreBatiment.bandes[bI] = bt
+do
+    local t = MHH_ombreBatiment:CreateTexture(nil, "ARTWORK")
+    t:SetTexture("Interface\\AddOns\\MHHunt\\Textures\\UI\\ombre.tga")
+    t:SetPoint("TOPLEFT", MHH_ombreBatiment, "TOPLEFT", -8, 6)
+    t:SetPoint("BOTTOMRIGHT", MHH_ombreBatiment, "BOTTOMRIGHT", 8, -4)
 end
 MHH_ombreBatiment:Hide()
 -- v0.156 : CONTOUR LÉGER du bâtiment actif (retour : « et les
@@ -751,7 +742,7 @@ pcall(function()
     MHH_enclosVideFond:SetBackdropColor(0.05, 0.045, 0.035, 0.92)
     MHH_enclosVideFond:SetBackdropBorderColor(0.85, 0.66, 0.25, 1.0)
 end)
-MHH_enclosVide = MHH_enclosVideFond:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+MHH_enclosVide = MHH_enclosVideFond:CreateFontString(nil, "OVERLAY", "MHHFontNormal")
 MHH_enclosVide:SetPoint("CENTER", 0, 0)
 -- LE RANCH A QUATRE ENCLOS : « les enclos » au pluriel (retour
 -- utilisateur — une seule phrase, les variantes étaient trop longues)
@@ -880,7 +871,7 @@ MHH_MajHudRanch = function()
     if MHH_hudNourrir then
         MHH_hudNourrir.actif = (faimN + affN) > 0 and (MHH_DB.viande or 0) >= 1
         MHH_hudNourrir:SetNormalFontObject(MHH_hudNourrir.actif
-            and "GameFontHighlightSmall" or "GameFontDisableSmall")
+            and "MHHFontHighlightSmall" or "MHHFontDisableSmall")
     end
 end
 
@@ -891,9 +882,16 @@ Affinite = function(m)
     if not m then return 0 end
     local base = m.affinite or 0
     -- décroissance : 2 points par jour écoulé depuis le dernier soin
-    local dernier = m.dernierSoin or m.capture or time()
+    local dernier = m.dernierSoin or m.nourri or m.capture or time()
     local jours = math.floor((time() - dernier) / 86400)
     return math.max(0, math.min(100, base - jours * 2))
+end
+MHH_Soigner = function(m, gain)
+    m.affinite = math.min(100, Affinite(m) + gain)
+    m.dernierSoin = time()
+    if m.affinite >= 100 and MHH_DebloquerSucces then
+        MHH_DebloquerSucces("amidevoue")
+    end
 end
 local function AffiniteLibelle(v)
     if v >= 100 then return "|cffff8800Dévoué|r"
@@ -1026,7 +1024,7 @@ MHH_ANIM_SPEC_DEFAUT = {
 -- ce qui est ton cas, tu les chasses) et disp = displayid (repli
 -- SetDisplayID si SetCreature manque sur un client exotique).
 MHH_DISPLAYS = {
-    humar       = { npc = 5828, echelle = 1.1,  disp = 4424 },  -- Humar le Seigneur hautain
+    humar       = { npc = 5850, echelle = 1.1,  disp = 4424 },  -- Humar le Seigneur hautain
     takk        = { npc = 5842, echelle = 1.1,  disp = 1337 },  -- Takk le Bondisseur
     mazzranache = { npc = 3068, echelle = 1.2,  disp = 1961 },  -- Mazzranache
     sarkoth     = { npc = 3281, echelle = 0.8,  disp = 2864 },  -- Sarkoth
@@ -1035,8 +1033,18 @@ MHH_DISPLAYS = {
     snarlflare  = { npc = 14272, echelle = 1.3, disp = 497  },  -- Snarlflare
     morladim    = { npc = 3301,  disp = 3231 },  -- Mor'Ladim / Morgan Ladimore
     crocolisque = { npc = 2476, echelle = 1.1,  disp = 831  },  -- Grand crocolisque du loch
-    croclplat   = { npc = 5824, echelle = 1.0,  disp = 1346 },  -- Capitaine Croc-Plat (5824 !)
+    croclplat   = { npc = 5823, echelle = 1.0,  disp = 1346 },  -- Capitaine Croc-Plat (5824 !)
 }
+-- Capturables qui n'avaient aucun modèle (donc invisibles en enclos)
+for nom, v in pairs({
+    ["Bjarn"] = { "bjarn", 1130 }, ["Timber"] = { "timber", 1132 },
+    ["Dishu"] = { "dishu", 5865 }, ["Snort le Moqueur"] = { "snort", 5829 },
+    ["Azzere la Lame-des-cieux"] = { "azzere", 5834 },
+    ["Veuve-sangsue"] = { "veuvesangsue", 1112 },
+}) do
+    MHH_SLUGS_SPRITES[nom] = v[1]
+    MHH_DISPLAYS[v[1]] = { npc = v[2] }
+end
 -- v0.122 : modèles 3D des candidats étendus (Specimens.lua) — le NPC id
 -- du data file suffit : SetCreature rend le modèle dès que la bête a
 -- été croisée en jeu (la capture implique le gibier TUÉ, donc en cache)
@@ -1461,7 +1469,7 @@ if MHH_REGISSEUR_PORTRAIT then
     -- comme si Gazlowe parlait. UTF-8 : on avance par octets, un
     -- accent coupé une frame reste invisible à cette vitesse.
     local txt = barre:CreateFontString(nil, "OVERLAY")
-    txt:SetFont("Fonts\\FRIZQT__.TTF", 9 * MHH_ECHELLE + 0.5, "OUTLINE")
+    MHH_Police(txt, 9 * MHH_ECHELLE + 0.5, "OUTLINE")
     txt:SetTextColor(1, 0.95, 0.8, 1)
     txt:SetJustifyH("LEFT")
     -- v0.98 : le bloc texte etait centre trop bas dans la barre
@@ -1471,7 +1479,7 @@ if MHH_REGISSEUR_PORTRAIT then
     txt:SetPoint("TOPLEFT", cadre, "TOPRIGHT", 12, -2)
     txt:SetPoint("BOTTOMRIGHT", barre, "BOTTOMRIGHT", -14, 16) -- v0.135 : +une ligne, la fin n'était plus coupée
     local hint = barre:CreateFontString(nil, "OVERLAY")
-    hint:SetFont("Fonts\\FRIZQT__.TTF", 7 * MHH_ECHELLE + 0.5, "OUTLINE")
+    MHH_Police(hint, 7 * MHH_ECHELLE + 0.5, "OUTLINE")
     hint:SetTextColor(0.8, 0.74, 0.55, 0.9)
     hint:SetPoint("BOTTOMRIGHT", barre, "BOTTOMRIGHT", -10, 7)
     hint:SetText("- clique pour continuer -")
@@ -1568,6 +1576,10 @@ if MHH_REGISSEUR_PORTRAIT then
         for _, tx in ipairs(MHH_regisseur.textures) do tx:Hide() end
         MHH_regisseur.textures = {}
         MHH_regisseur:SetAlpha(0.01)
+        if MHH_regisseur.ombre then
+            MHH_regisseur.ombre:Hide()
+            MHH_regisseur.ombre = nil
+        end
         MHH_regisseur.scene = mScene
         -- v0.128 : globales pour la visibilité post-dialogue
         MHH_regisseurScene = mScene
@@ -1607,17 +1619,13 @@ if MHH_REGISSEUR_PORTRAIT then
         -- REMONTÉE sous les pieds : le modèle monte à y=14, l'ombre
         -- vit à y=11 (elle chevauche les pieds au lieu de traîner
         -- plus bas). Pieds centrés à 200+18 : ombre à 208.
-        omGaz:SetSize(20, 7)
+        omGaz:SetSize(30, 13)
         -- v0.158 : y 11 -> 13 (pieds à 14 : l'ombre démarre 1 px sous)
-        omGaz:SetPoint("BOTTOMLEFT", MHH_enclosMenagerie, "BOTTOMLEFT", 208, 13)
-        local profG = { 0.45, 0.70, 1.0, 0.70, 0.45 }
-        for bI = 1, 5 do
-            local bt = omGaz:CreateTexture(nil, "ARTWORK")
-            bt:SetColorTexture(0, 0, 0, ({ 0.22, 0.34, 0.48, 0.34, 0.22 })[bI])
-            bt:SetSize(20 * profG[bI], 1.4)
-            bt:SetPoint("TOPLEFT", omGaz, "TOPLEFT",
-                20 * (1 - profG[bI]) / 2, -(bI - 1) * 1.4)
-        end
+        omGaz:SetPoint("BOTTOMLEFT", MHH_enclosMenagerie, "BOTTOMLEFT", 203, 14)
+        local ot = omGaz:CreateTexture(nil, "ARTWORK")
+        ot:SetTexture("Interface\\AddOns\\MHHunt\\Textures\\UI\\ombre.tga")
+        ot:SetAllPoints(omGaz)
+        ot:SetAlpha(0.85)
         omGaz:SetFrameLevel(5)
         MHH_regisseurSceneOmbre = omGaz
         -- v0.139 : LA RONDE DU RÉGISSEUR (retour utilisateur : « il peut
@@ -1696,8 +1704,7 @@ MHH_regisseur:SetScript("OnUpdate", function(self, elapsed)
                     MHH_regisseurScene:SetAnimation(0)
                     -- NB v0.109 : SetAnimation ÉCRASE l'orientation —
                     -- on repose le miroir APRÈS chaque changement.
-                    MHH_regisseurScene:SetFacing(g.faceBase
-                        + ((g.dir == -1) and math.pi or 0))
+                    MHH_regisseurScene:SetFacing(g.dir * MHH_PROFIL_MARCHE)
                 end)
             end
         else
@@ -1709,8 +1716,7 @@ MHH_regisseur:SetScript("OnUpdate", function(self, elapsed)
                     and MHH_DB.config.gazloweAnim) or 4
                 pcall(function()
                     MHH_regisseurScene:SetAnimation(aM)
-                    MHH_regisseurScene:SetFacing(g.faceBase
-                        + ((g.dir == -1) and math.pi or 0))
+                    MHH_regisseurScene:SetFacing(g.dir * MHH_PROFIL_MARCHE)
                 end)
             end
             g.x = g.x + g.dir * g.v
@@ -1735,8 +1741,7 @@ MHH_regisseur:SetScript("OnUpdate", function(self, elapsed)
             -- une seule fois aux demi-tours ne tient pas. On le repose
             -- à CHAQUE tick de marche (10 Hz, pcall : coût nul).
             pcall(function()
-                MHH_regisseurScene:SetFacing(g.faceBase
-                    + ((g.dir == -1) and math.pi or 0))
+                MHH_regisseurScene:SetFacing(g.dir * MHH_PROFIL_MARCHE)
             end)
             if MHH_regisseurSceneOmbre then
                 MHH_regisseurSceneOmbre:ClearAllPoints()
@@ -1744,7 +1749,7 @@ MHH_regisseur:SetScript("OnUpdate", function(self, elapsed)
                 -- et y = pieds - 1 (retour : « encore un poil trop
                 -- basse ») : le haut de l'ellipse touche les semelles.
                 MHH_regisseurSceneOmbre:SetPoint("BOTTOMLEFT",
-                    MHH_enclosMenagerie, "BOTTOMLEFT", g.x + 8, (g.y or 14) - 1)
+                    MHH_enclosMenagerie, "BOTTOMLEFT", g.x + 3, (g.y or 14))
             end
         end
     end
@@ -2018,8 +2023,7 @@ local function BoucleMenagerie()
                         if s.f.utiliseModele and s.f.mhhFace then
                             -- v0.111 : sens INVERSE (avant, ils
                             -- marchaient a reculons)
-                            s.f:SetFacing(s.f.mhhFace
-                                + ((s.dir == -1) and math.pi or 0))
+                            s.f:SetFacing(s.dir * MHH_PROFIL_MARCHE)
                         end
                     end
                     -- ERRANCE VERTICALE (v0.65f) : SINUSOÏDE lente, de
@@ -2074,9 +2078,7 @@ local function BoucleMenagerie()
                             pcall(function()
                                 s.f:SetAnimation(0)
                                 if s.f.mhhFace then
-                                    s.f:SetFacing(s.f.mhhFace
-                                        + ((s.dir == -1)
-                                            and math.pi or 0))
+                                    s.f:SetFacing(s.dir * MHH_PROFIL_MARCHE)
                                 end
                             end)
                         elseif not s.pause and not s.marcheOn then
@@ -2084,9 +2086,7 @@ local function BoucleMenagerie()
                             pcall(function()
                                 s.f:SetAnimation(aM)
                                 if s.f.mhhFace then
-                                    s.f:SetFacing(s.f.mhhFace
-                                        + ((s.dir == -1)
-                                            and math.pi or 0))
+                                    s.f:SetFacing(s.dir * MHH_PROFIL_MARCHE)
                                 end
                             end)
                         end
@@ -2109,8 +2109,7 @@ local function BoucleMenagerie()
                 -- CHAQUE TICK : coût nul, le moonwalk est mort.
                 if s.f.utiliseModele and s.f.mhhFace then
                     pcall(function()
-                        s.f:SetFacing(s.f.mhhFace
-                            + ((s.dir == -1) and math.pi or 0))
+                        s.f:SetFacing(s.dir * MHH_PROFIL_MARCHE)
                     end)
                 end
                 s.f:SetPoint("BOTTOMLEFT", MHH_enclosMenagerie, "BOTTOMLEFT",
@@ -2849,7 +2848,7 @@ brFond:SetAllPoints()
 brFond:SetColorTexture(0.42, 0.35, 0.20, 0.85)
 MHH_Cadrer(MHH_btnRoster, 0.85, 0.68, 0.25, 0.6, 1)
 MHH_btnRoster.texte = MHH_btnRoster:CreateFontString(nil, "OVERLAY")
-MHH_btnRoster.texte:SetFont("Fonts\\FRIZQT__.TTF", 9)
+MHH_Police(MHH_btnRoster.texte, 9)
 MHH_btnRoster.texte:SetTextColor(0.98, 0.85, 0.45, 1)
 MHH_btnRoster.texte:SetPoint("CENTER", 0, 0)
 MHH_btnRoster.texte:SetText("Liste")
@@ -2893,7 +2892,7 @@ rosFond:SetAllPoints()
 rosFond:SetColorTexture(0.06, 0.05, 0.04, 0.80)
 MHH_Cadrer(MHH_roster, 0.85, 0.68, 0.25, 0.5, 1)
 MHH_roster.entete = MHH_roster:CreateFontString(nil, "OVERLAY")
-MHH_roster.entete:SetFont("Fonts\\FRIZQT__.TTF", 9)
+MHH_Police(MHH_roster.entete, 9)
 MHH_roster.entete:SetTextColor(0.98, 0.85, 0.45, 1)
 MHH_roster.entete:SetPoint("TOPLEFT", 6, -4)
 MHH_roster.lignes = {}
@@ -2909,13 +2908,13 @@ local function CreerLigneRoster(i)
     ln.pastille:SetPoint("LEFT", 6, 0)
     ln.pastille:SetColorTexture(1, 1, 1, 1)
     ln.nom = ln:CreateFontString(nil, "OVERLAY")
-    ln.nom:SetFont("Fonts\\FRIZQT__.TTF", 10)
+    MHH_Police(ln.nom, 10)
     ln.nom:SetTextColor(0.92, 0.86, 0.69, 1)
     ln.nom:SetPoint("LEFT", 16, 0)
     ln.nom:SetShadowColor(0, 0, 0, 1)
     ln.nom:SetShadowOffset(1, -1)
     ln.affinite = ln:CreateFontString(nil, "OVERLAY")
-    ln.affinite:SetFont("Fonts\\FRIZQT__.TTF", 9)
+    MHH_Police(ln.affinite, 9)
     ln.affinite:SetTextColor(0.60, 0.55, 0.44, 1)
     ln.affinite:SetPoint("RIGHT", -6, 0)
     ln:SetScript("OnClick", function(self)

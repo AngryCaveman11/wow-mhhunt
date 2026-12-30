@@ -1,33 +1,26 @@
-## MHHunt
+# MHHunt
 
-Addon de chasse façon Monster Hunter pour WoW Forever (carnet + chasse de rares/élites + ménagerie pixel-art).
+Addon pour **WoW Forever** : une chasse aux monstres rares dans l'esprit de Monster Hunter.
 
-## Fichiers
-- `MHHuntData.lua` — base des rares (à charger AVANT MHHunt.lua dans le .toc)
-- `MHHunt.lua` — addon principal
-- `Textures/Specimens/*.tga` — sprites pixel-art 32x32 de la ménagerie (transparents, origin bottom-left)
+Carnet de chasse, mode « En chasse », contrats, succès, cuisine, et une ménagerie où vivent les bêtes capturées.
 
 ## Installation
-Copier le tout dans `Interface/AddOns/MHHunt/` avec votre `MHHunt.toc` :
-```
-MHHuntData.lua
-MHHunt.lua
-```
 
-## Sprites de la ménagerie
-Les spécimens sont des sprites 48x48 en **vue 3/4 de dessus** (style farm sim),
-2 frames d'animation (`<slug>.tga` + `<slug>_2.tga`), rendus x2.4 dans l'enclos.
-Repli : grille pixel intégrée si le TGA manque. Pour remplacer un sprite :
-dessiner un PNG 48x48 transparent puis `img.save("slug.tga")` (PIL).
-Slugs : humar, takk, mazzranache, sarkoth, flagglemurk, naraxis, snarlflare,
-morladim, crocplat, crocolisque, regisseur, regisseur_dort.
+**Avec WowUp** : *Get Addons* → *Install from URL* → coller l'adresse de cette page GitHub.
 
-## Fond de l'enclos (par faction)
-Le décor dépend de la faction du chasseur :
-- `Textures/enclos_horde.tga` — ranch de la Horde (savane, accents rouges)
-- `Textures/enclos_alliance.tga` — ranch de l'Alliance (prairie, accents bleus)
-- `Textures/enclos.tga` — décor neutre (repli si le fichier de faction manque)
+**À la main** : télécharger le fichier `MHHunt-….zip` de la dernière *Release* et le décompresser dans `_forever_\Interface\AddOns\`.
 
-Chaque image fait 532x166 (TGA RGBA), remplaçable librement. La météo et le
-cycle jour/nuit les teintent automatiquement. Les spécimens sont rendus x2.5
-depuis les sprites 32x32 (`<slug>.tga` + frame d'animation `<slug>_2.tga`).
+Après une mise à jour qui change des images, quitter complètement le jeu (un `/reload` ne suffit pas).
+
+## Commandes utiles
+
+| Commande | Effet |
+|---|---|
+| `/hunt` | ouvrir le carnet de chasse |
+| `/hunt aide` | liste des commandes |
+| `/mhcarton on` / `off` | carton d'apparition |
+| `/mhchances on` / `off` | les trois évanouissements |
+
+## À propos
+
+Projet de fan, gratuit, sans lien avec Capcom ni Blizzard. *Monster Hunter* et *World of Warcraft* sont des marques de leurs propriétaires respectifs. Une partie des illustrations a été générée par IA. Polices sous licence OFL (voir `Fonts/`).
