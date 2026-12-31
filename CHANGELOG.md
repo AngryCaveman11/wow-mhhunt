@@ -1,3 +1,15 @@
+# MHHunt 0.12.0 — « Les Boss »
+
+- Nouvelle page Boss dans le carnet, sous Gibier : victoires, essais ratés, meilleur temps et morts, en donjon et en raid, par difficulté
+- En-têtes illustrés pour les Mortemines, le Donjon d'Ombrecroc et le Monastère écarlate, premiers d'une série
+- Couronne d'or quand le dernier combat bat l'ancien record
+- Message dans le chat à chaque victoire, selon le réglage `/hunt chat`
+- Grands titres animés à l'écran : « Quête accomplie » après une chasse, « Boss vaincu » après un boss, avec le temps et les récompenses
+- Cuir du carnet redessiné, plus net
+- Page en français et en anglais, sans autre addon nécessaire
+- Six nouveaux décors peints pour la carte de chasseur : désert, montagne, volcan, marais, neige et côte
+- Le message « Sac d'herbes plein » ne s'affiche plus qu'une fois, tant que le sac reste plein
+
 # MHHunt 0.11.0 — « Trois Cœurs »
 
 - Carton d'apparition à la première rencontre avec un rare (`/mhcarton`)

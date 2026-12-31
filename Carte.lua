@@ -50,8 +50,9 @@ local NOM_ARME = {}
 for nom, k in pairs(ARMES) do NOM_ARME[k] = nom end
 -- seuls les décors peints à l'échelle d'un personnage (les enclos de la
 -- ménagerie sont vus de trop loin)
-local DECORS = { "campement", "vallee", "foret" }
-local PEINT = { campement = true, vallee = true, foret = true } -- Textures\\Carte
+local DECORS = { "campement", "vallee", "foret", "desert", "montagne", "volcan", "marais", "neige", "cote" }
+local PEINT = {} -- Textures\\Carte
+for _, k in ipairs(DECORS) do PEINT[k] = true end
 local EST_DECOR = {}
 for _, k in ipairs(DECORS) do EST_DECOR[k] = true end
 -- poses : debout, salut, révérence, victoire, rugissement, garde-à-vous, danse
@@ -223,9 +224,11 @@ local AMBIANCES = {
     campement = { feu = true, lanternes = true, braises = 14 },
     vallee = { oiseaux = 4, poussieres = 16 },
     foret = { lucioles = 16, feuilles = 9, brume = 2 },
-    savane = { oiseaux = 3, poussieres = 20 },
+    desert = { oiseaux = 2, poussieres = 34 },
     marais = { lucioles = 12, brume = 4 },
     montagne = { neige = 34 },
+    neige = { neige = 40, feu = { 220, 248 }, braises = 9 },
+    cote = { oiseaux = 5, poussieres = 10, brume = 1 },
     volcan = { braises = 26, brume = 2, brumeTeinte = { 0.20, 0.10, 0.08 } },
 }
 
@@ -271,6 +274,7 @@ local function Animer(W, decor)
     end
     local a = AMBIANCES[decor]
     if not a then return end
+    local FEU = type(a.feu) == "table" and a.feu or FEU -- place du feu dans l'image
 
     local function Lueur(x, y, taille, r, v, b, force, vit, ecrase)
         local g = Grain("halo", true, function(g, _, t)

@@ -26,7 +26,7 @@ local defaults = {
         fond = "custom",   -- "wow" (couleur bois) ou "custom" (Textures/fond.tga parchemin)
         texUI = "custom",  -- "wow" ou "custom" : bandeau.tga / zone.tga / chrono.tga
         toast = "custom",  -- "custom" (toast1.tga validations + toast2.tga annonces) ou "wow"
-        musique = "wow",   -- "off" | "wow" (MPQ du jeu) | "custom" (addon MHAmbiance)
+        musique = "wow",   -- "off" | "wow" (MPQ du jeu) | "custom" (dossier MHH_DOSSIER_MUSIQUE)
         -- NB : taille d'affichage du bandeau custom FIXE (660x254, ratio
         -- de bandeau.tga) — les anciennes clés bandeauL/H sont ignorées
         chronoMode = "minimap", -- "full" (grand) | "minimap" (mini) | "off" (/hunt chrono)
@@ -784,7 +784,7 @@ MH_TEXTES = {
         ["désactivé"] = "disabled",
         ["|cffffd100[MH Hunt]|r zone.tga ne charge pas — dimensions en puissance de 2 requises (ex. 256x64), TGA non compressé."] = "|cffffd100[MH Hunt]|r zone.tga won't load — power-of-2 dimensions required (e.g. 256x64), uncompressed TGA.",
         ["|cffffd100[MH Hunt]|r chrono.tga ne charge pas — dimensions en puissance de 2 requises (ex. 512x64), TGA non compressé."] = "|cffffd100[MH Hunt]|r chrono.tga won't load — power-of-2 dimensions required (e.g. 512x64), uncompressed TGA.",
-        [" (MHAmbiance/Sounds : promotion.mp3, combat.mp3, traque.mp3 — fichiers ajoutés après lancement du jeu = redémarrage client requis.)"] = " (MHAmbiance/Sounds: promotion.mp3, combat.mp3, traque.mp3 — files added after the game launched = client restart required.)",
+        [" Aucun dossier de musiques personnelles : les musiques du jeu sont jouées."] = " No personal music folder: the game's music is played.",
     },
 }
 local function L(cle)
@@ -2173,7 +2173,7 @@ MHH_RARES_PAR_ID = {}
 -- Versionning : v1.0 = version de SORTIE. En attendant, on est en
 -- pré-version 0.x — incrémenter la décimale à chaque jalon (icônes
 -- de gibier, ménagerie, etc.) jusqu'à la sortie.
-local MHH_VERSION = "0.11.0"
+local MHH_VERSION = "0.12.0"
 
 MHH_NOM_AFFICHAGE = {}
 -- Traduction d'affichage EN -> FR (client FR uniquement) : quand le
@@ -4288,25 +4288,27 @@ local function VoirSurCarte(zone, nom)
 end
 
 -- ================= MUSIQUES D'AMBiance =================
--- Pistes par défaut = fichiers du jeu ; pistes custom = addon MHAmbiance
--- (tout ce qui n'est pas libre de droits y sera stocké) :
---   MHAmbiance/Sounds/promotion.mp3  = montée de rang (ex. Toward unseen horizons)
---   MHAmbiance/Sounds/combat.mp3     = combat de chasse
---   MHAmbiance/Sounds/traque.mp3     = entrée dans la zone du contrat
+-- Pistes par défaut = fichiers du jeu ; pistes custom = musiques
+-- personnelles du joueur. Un autre addon peut en fournir le dossier dans la
+-- variable globale MHH_DOSSIER_MUSIQUE (chemin terminé par une barre) :
+--   promotion.mp3 = montée de rang
+--   combat.mp3    = combat de chasse
+--   traque.mp3    = entrée dans la zone du contrat
+-- Sans dossier, le mode custom joue les musiques du jeu.
 -- Sélection via /hunt musique off|wow|custom. NB : PlayMusic boucle
 -- jusqu'à StopMusic ; chaque piste a donc une durée ou un événement d'arrêt.
 MHH_MUSIQUES = {
     promotion = {
         wow = "Sound\\Music\\GlueScreenMusic\\wow_main_theme.mp3",
-        custom = "Interface\\AddOns\\MHAmbiance\\Sounds\\promotion.mp3",
+        custom = "promotion.mp3",
     },
     combat = {
         -- En mode "wow" : tirage dans une banque selon la menace (voir plus bas)
-        custom = "Interface\\AddOns\\MHAmbiance\\Sounds\\combat.mp3",
+        custom = "combat.mp3",
     },
     traque = {
         -- En mode "wow" : tirage dans PISTES_CHASE
-        custom = "Interface\\AddOns\\MHAmbiance\\Sounds\\traque.mp3",
+        custom = "traque.mp3",
     },
 }
 
@@ -4544,6 +4546,7 @@ JouerJingleVictoire = function()
         end
     end
 end
+MHH_JingleVictoire = JouerJingleVictoire -- pour Boss.lua
 
 -- Son d'échec « chasse ratée » : le kit igQuestFailed n'EXISTE PAS dans
 -- les SoundKitConstants de ce client Forever (845 = QuestLogClose, pas
@@ -4642,9 +4645,9 @@ MHH_JouerMusique = function(evenement, duree, piste, banque)
         -- Piste explicite (tests) : jouée telle quelle, pas de repli
         JouerFichierBlinde(tonumber(piste) or piste)
         musiqueBanque = nil
-    elseif (DB.config.musique == "custom" and m.custom)
-        and JouerFichierBlinde(tonumber(m.custom) or m.custom) then
-        -- Fichier custom de MHAmbiance : si PlaySoundFile renvoie nil
+    elseif (DB.config.musique == "custom" and m.custom and MHH_DOSSIER_MUSIQUE)
+        and JouerFichierBlinde(MHH_DOSSIER_MUSIQUE .. m.custom) then
+        -- Fichier personnel : si PlaySoundFile renvoie nil
         -- (fichier absent/muet — le client le fait), on continue plus bas
         -- sur les banques du jeu : plus de silence total en mode custom.
         musiqueBanque = nil
@@ -5359,8 +5362,13 @@ local function OnEvenementPrincipal(self, event, ...)
             end
             if nbGibiersZone > 0 and math.random(100) <= 25 then
                 if (DB.herbe or 0) >= (CUISINE_INGREDIENTS.herbe.max or 10) then
-                    DEFAULT_CHAT_FRAME:AddMessage(L("|cffffd100[MH Hunt]|r Sac d'herbes plein — la cueillette se perd (cuisine !)."))
+                    -- signalé une seule fois, tant que le sac reste plein
+                    if not DB.herbePleinDit then
+                        DB.herbePleinDit = true
+                        DEFAULT_CHAT_FRAME:AddMessage(L("|cffffd100[MH Hunt]|r Sac d'herbes plein — la cueillette se perd (cuisine !)."))
+                    end
                 else
+                    DB.herbePleinDit = nil
                     DB.herbe = (DB.herbe or 0) + 1
                     DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r Cueilli en chemin : |cffff7a1a1 herbe aromatique|r.")
                 end
@@ -10981,7 +10989,7 @@ SlashCmdList["LACHASSE"] = function(msg)
         DB.config.musique = cmd:sub(9)
         MHH_ArreterMusique()
         DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r Musiques : |cffffff00" .. DB.config.musique
-            .. "|r." .. (DB.config.musique == "custom" and L(" (MHAmbiance/Sounds : promotion.mp3, combat.mp3, traque.mp3 — fichiers ajoutés après lancement du jeu = redémarrage client requis.)") or ""))
+            .. "|r." .. (DB.config.musique == "custom" and not MHH_DOSSIER_MUSIQUE and L(" Aucun dossier de musiques personnelles : les musiques du jeu sont jouées.") or ""))
     elseif cmd == "chrono full" or cmd == "chrono minimap" or cmd == "chrono off" then
         DB.config.chronoMode = cmd:sub(8)
         MHH_chronoMini:Hide()
@@ -11363,6 +11371,12 @@ SlashCmdList["LACHASSE"] = function(msg)
         -- Aperçu : bandeau d'entrée de région (zone.tga en mode custom)
         MHH_AnnonceZone(true)
         DEFAULT_CHAT_FRAME:AddMessage(L("|cffffd100[MH Hunt]|r Test : annonce de zone affichée."))
+    elseif cmd == "test page boss" and MHH_BossApercu then
+        MHH_BossApercu() -- exemple, rien n'est enregistré (Boss.lua)
+    elseif (cmd == "test quete" or cmd == "test boss") and MHH_TitreTest then
+        -- Aperçu : grand titre de fin de chasse ou de boss (Titres.lua)
+        MHH_TitreTest(cmd:sub(6))
+        if DB.config.son and MHH_JingleVictoire then MHH_JingleVictoire() end
     elseif cmd == "test banniere" then
         -- Aperçu : bannière centrale (bandeau.tga en mode custom)
         AfficherBanniere(L("|cffffd100BONNE CHASSE !|r"), 1, 0.84, 0)
@@ -11452,14 +11466,14 @@ SlashCmdList["LACHASSE"] = function(msg)
         end
     elseif cmd:match("^test chemin .+$") then
         -- /hunt test chemin <fichier.mp3> : essai d'un fichier du dossier
-        -- MHAmbiance\\Sounds (nom relatif). Fichier ajouté après le
+        -- MHH_DOSSIER_MUSIQUE (nom relatif). Fichier ajouté après le
         -- lancement du jeu = redémarrage client requis.
         local f = cmd:match("^test chemin (.+)$")
-        local res = JouerFichierBlinde("Interface\\AddOns\\MHAmbiance\\Sounds\\" .. f)
+        local res = MHH_DOSSIER_MUSIQUE and JouerFichierBlinde(MHH_DOSSIER_MUSIQUE .. f)
         if res ~= nil and res ~= false then
-            DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r Fichier joué : |cffffff00MHAmbiance\\Sounds\\" .. f .. "|r.")
+            DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r Fichier joué : |cffffff00" .. f .. "|r.")
         else
-            DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r Introuvable ou muet : |cffffff00MHAmbiance\\Sounds\\" .. f
+            DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r Introuvable ou muet : |cffffff00" .. f
                 .. "|r — vérifiez le nom/extension, ou redémarrez le client si le fichier a été ajouté après lancement.")
         end
     elseif cmd == "armes" then

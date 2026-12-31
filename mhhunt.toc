@@ -6,7 +6,7 @@
 ## Category-frFR: La Chasse
 ## Category-enUS: The Hunt
 ## SavedVariablesPerCharacter: LaChasseDB
-## Version: 0.11.0
+## Version: 0.12.0
 
 MHHuntData.lua
 Police.lua
@@ -22,9 +22,11 @@ MenagerieCouronnes.lua
 MenagerieModeles.lua
 MenagerieBiomes.lua
 MenagerieVie.lua
+Boss.lua
 Habillage.lua
 Arsenal.lua
 Quete.lua
 Carte.lua
 Refuge.lua
 Carton.lua
+Titres.lua

@@ -9,6 +9,7 @@ Addon pour **WoW Forever** : les monstres rares et rares élites deviennent de v
 - Le mode « En chasse » : traque, chrono, trois évanouissements par quête
 - Des annonces illustrées : apparition, chasse réussie, capture, échec
 - Des bêtes « redoutables », avec un butin doublé
+- Une page Boss : victoires, meilleurs temps et morts pour chaque boss de donjon et de raid
 
 **Après la prise**
 - Un résultat de quête : temps, couronne de taille, dépeçage des matériaux
