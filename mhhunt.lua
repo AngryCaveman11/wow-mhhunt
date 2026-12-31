@@ -2173,9 +2173,12 @@ MHH_RARES_PAR_ID = {}
 -- Versionning : v1.0 = version de SORTIE. En attendant, on est en
 -- pré-version 0.x — incrémenter la décimale à chaque jalon (icônes
 -- de gibier, ménagerie, etc.) jusqu'à la sortie.
-local MHH_VERSION = "0.12.0"
+local MHH_VERSION = "0.12.1"
 
 MHH_NOM_AFFICHAGE = {}
+-- Une même bête sous tous ses noms (français, anglais, anciennes
+-- traductions, nom appris en jeu) : nom -> numéro du PNJ
+MHH_BETES = {}
 -- Traduction d'affichage EN -> FR (client FR uniquement) : quand le
 -- serveur appelle une bête par sa graphie ANGLAISE, l'affichage la
 -- remplace par le nom français du data file. Le matching, le comptage
@@ -2197,6 +2200,10 @@ if type(MHHuntData) == "table" then
         if type(e) == "table" and e.zone then
             -- Index par NPC id : sert à l'identification automatique
             if e.id then
+                for _, graphie in ipairs({ e.nom or e.nomEn, e.nomEn or e.nom }) do MHH_BETES[graphie] = e.id end
+                if type(e.alias) == "table" then
+                    for _, graphie in ipairs(e.alias) do MHH_BETES[graphie] = e.id end
+                end
                 MHH_RARES_PAR_ID[e.id] = { zone = ZonePourClient(e), x = e.x, y = e.y, nom = e.nom, nomEn = e.nomEn, niveau = e.niveau, elite = e.elite }
             end
             -- Rares NON RÉPERTORIÉES : graphie anglaise jamais traduite —
@@ -2238,6 +2245,21 @@ if type(MHHuntData) == "table" then
     end
 end
 
+-- Deux noms désignent-ils la même bête ? Sert aux missions et aux contrats :
+-- le jeu peut l'appeler autrement que la mission (client anglais, traduction).
+function MHH_MemeBete(a, b)
+    if not a or not b then return false end
+    if a == b then return true end
+    local function Numero(nom)
+        if MHH_BETES[nom] then return MHH_BETES[nom] end
+        local d = MHH_DB
+        local vu = d and ((d.decouverts and d.decouverts[nom]) or (d.chasses and d.chasses[nom]))
+        return type(vu) == "table" and vu.id or nil
+    end
+    local na, nb = Numero(a), Numero(b)
+    return na ~= nil and na == nb
+end
+
 -- Une clé du catalogue est-elle une graphie PRINCIPALE pour ce client ?
 -- (les alias/nomEn servent au matching, jamais à l'affichage)
 function MHH_EstNomAffichable(nom)
@@ -2251,7 +2273,7 @@ end
 MHH_NON_RARES = { ["Mor'Ladim"] = true }
 local function CibleDeMission(nom)
     for _, q in ipairs(MHH_MISSIONS or {}) do
-        if q.cible == nom then return true end
+        if MHH_MemeBete(q.cible, nom) then return true end
     end
     return false
 end
@@ -2325,6 +2347,7 @@ local function ApprendreParId(unite)
     local nom = NomOrdinaire(MHH_Nom(unite))
     -- v0.30 : nom secret (poison client) → impossible d'inscrire au carnet
     if not nom or nom == "" then return end
+    MHH_BETES[nom] = idR
     local e = MHH_RARES_PAR_ID[idR]
     -- Le serveur appelle la bête autrement que le data file (ex. « Rochelance »
     -- vs « Lance-de-roche ») : le nom VU EN JEU devient la graphie principale
@@ -2786,7 +2809,7 @@ local function DebutChasse(nom, classification, niveau)
     -- marqueur tombait sur la position du joueur, pas de la bête.
     if not (DB.reperees and DB.reperees[nom]) then EnregistrerReperee(nom) end
     MHH_Detail(L("|cffffd100[MH Hunt]|r En chasse : |cffffff00") .. nom .. "|r (" .. (classification or "?") .. L(" niv. ") .. (niveau or "?") .. ")")
-    if DB.contrat == nom then
+    if MHH_MemeBete(DB.contrat, nom) then
         MHH_Detail(L("|cffffd100[MH Hunt]|r Objectif du contrat en vue : |cffffff00") .. nom .. "|r !")
     end
     MettreAJourIndicateur()
@@ -2917,7 +2940,7 @@ local function VerifierMissions(nom)
     for i, q in ipairs(MHH_MISSIONS) do
         -- Une mission ne se valide que si elle est ACCEPTÉE (bouton
         -- « Accepter » de la carte) — l'acceptation marque l'intention
-        if not DB.missions[q.id] and q.cible == nom and DB.missionActive == q.id then
+        if not DB.missions[q.id] and DB.missionActive == q.id and MHH_MemeBete(q.cible, nom) then
             DB.missions[q.id] = date("%d/%m/%y")
             DB.missionActive = nil
             DB.points = DB.points + (q.points or 0)
@@ -3388,7 +3411,7 @@ FinChasseVictoire = function(nom)
     -- la bête tombe, AVANT le détail (trophée, récoltes, points). La
     -- chasse réussie est l'événement ; le trophée n'en est que la suite.
     -- Sous contrat, seul « Contrat rempli » s'affiche (règle conservée).
-    local contratRempliAnnonce = (DB.contrat == nom)
+    local contratRempliAnnonce = MHH_MemeBete(DB.contrat, nom)
     local nomMeteoAnnonce, cleMeteoAnnonce = MeteoActuelle()
     if cleMeteoAnnonce == "rain" or cleMeteoAnnonce == "snow"
         or cleMeteoAnnonce == "firestorm" or cleMeteoAnnonce == "sandstorm" then
@@ -3607,7 +3630,7 @@ FinChasseVictoire = function(nom)
         pts = pts + math.min(25, (chasseNiveau - UnitLevel("player")) * 5)
     end
     -- Contrat : bonus si le monstre chassé était l'objectif du contrat actif
-    local contratRempli = (DB.contrat == nom)
+    local contratRempli = MHH_MemeBete(DB.contrat, nom)
     if contratRempli then pts = pts + (DB.contratPrime or 20) end
     -- Cuisine : le repas préparé bonifie la prise (consommé après usage)
     if DB.repas then
@@ -8198,7 +8221,7 @@ for i, q in ipairs(MHH_MISSIONS) do
         DB.missionActive = q.id
         if DB.config.son then JouerRugissement() end -- rugissement d'engagement
         DEFAULT_CHAT_FRAME:AddMessage(L("|cffffd100[MH Hunt]|r |cffffc44cMission acceptée :|r ")
-            .. q.titre .. L(" — objectif : |cffffff00") .. q.cible .. "|r.")
+            .. q.titre .. L(" — objectif : |cffffff00") .. (MHH_NOM_AFFICHAGE[q.cible] or q.cible) .. "|r.")
         MHH_RaffraichirMissions()
     end)
     cartesMission[i] = { titre = t, etat = s, corps = corps, carte = c, accepter = accepter,
@@ -8321,7 +8344,7 @@ MHH_RaffraichirMissions = function()
             end
         end
         ui.corps:SetText(Encre("|cffd9b56a« " .. q.citation .. " »|r\n\n"
-            .. L("Objectif : |cffffff00") .. q.cible .. "|r (" .. q.zone .. ")" .. cond
+            .. L("Objectif : |cffffff00") .. (MHH_NOM_AFFICHAGE[q.cible] or q.cible) .. "|r (" .. q.zone .. ")" .. cond
             .. meteoTxt
             .. "\n\n|cffffd100+" .. q.points .. L(" points|r |cffc9a24a(") .. q.recompense .. ")|r"))
         -- bandeau et papier selon l'état de la mission

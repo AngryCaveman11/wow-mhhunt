@@ -1,3 +1,8 @@
+# MHHunt 0.12.1
+
+- Missions et contrats : la bête est reconnue sous tous ses noms. Les missions se valident enfin sur un jeu en anglais, et quand le serveur utilise une autre traduction
+- La carte de mission affiche le nom de la bête tel que le jeu l'écrit
+
 # MHHunt 0.12.0 — « Les Boss »
 
 - Nouvelle page Boss dans le carnet, sous Gibier : victoires, essais ratés, meilleur temps et morts, en donjon et en raid, par difficulté
