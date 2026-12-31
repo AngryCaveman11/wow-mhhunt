@@ -172,6 +172,18 @@ local function Fin(id, nom, victoire)
         MHH_TitreBoss(b.nom, table.concat(infos, "  ·  "), b.exploit)
     end
     if cfg.son ~= false and MHH_JingleVictoire then pcall(MHH_JingleVictoire) end
+    -- succès de boss
+    if MHH_DebloquerSucces then
+        local vus, n = {}, 0
+        for k, v in pairs(d.boss) do
+            local no = k:match("^%d+")
+            if not vus[no] then vus[no] = true n = n + 1 end
+            if (v.parfaits or 0) > 0 then MHH_DebloquerSucces("bossparfait") end
+        end
+        MHH_DebloquerSucces("boss1")
+        if b.exploit then MHH_DebloquerSucces("bossrecord") end
+        if n >= 10 then MHH_DebloquerSucces("boss10") end
+    end
 end
 
 local ev = CreateFrame("Frame")

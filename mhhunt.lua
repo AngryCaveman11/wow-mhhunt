@@ -126,8 +126,8 @@ MH_TEXTES = {
         [" chasse, "] = " hunt, ",
         [" chasse au compteur."] = " hunt on the counter.",
         [" chasse réussie."] = " hunt successful.",
-        ["Trophée prélevé : "] = "Trophy taken: ",
-        ["Trophées prélevés : "] = "Trophies taken: ",
+        ["Pièce prélevée : "] = "Part carved: ",
+        ["Pièces prélevées : "] = "Parts carved: ",
         [" découpe manquée (le morceau s'est abîmé)."] = " carve missed (the piece was ruined).",
         [" découpes manquées (les morceaux se sont abîmés)."] = " carves missed (the pieces were ruined).",
         [" gibier"] = " game",
@@ -363,12 +363,21 @@ MH_TEXTES = {
         ["L'araignée des Collines. Sa toile se tend à l'ouest, parmi les arbres morts."] = "The spider of Duskwood. Its web stretches to the west, among the dead trees.",
         ["L'ombre de l'Orne"] = "The Shadow of Duskwood",
         ["La chasse"] = "The Hunt",
+        ["Les boss"] = "Bosses",
+        ["Première tête"] = "First Head",
+        ["Vaincre un boss de donjon ou de raid"] = "Defeat a dungeon or raid boss",
+        ["Main sûre"] = "Steady Hand",
+        ["Vaincre un boss sans aucune mort dans le groupe"] = "Defeat a boss without a single death in the group",
+        ["Plus vite que la dernière fois"] = "Faster Than Last Time",
+        ["Battre un de vos records sur un boss"] = "Beat one of your best times on a boss",
+        ["Mur bien garni"] = "A Well-Stocked Wall",
+        ["Avoir 10 boss différents dans la salle des trophées"] = "Have 10 different bosses in the trophy hall",
         ["La chasse au couteau se prépare la veille : réparez, cuisinez, dormez."] = "The knife hunt is prepared the day before: repair, cook, sleep.",
         ["La faux qui fauche"] = "The Reaping Scythe",
         ["La nuit, les yeux brillent avant les crocs. Surveillez les fourrés sombres."] = "At night, the eyes shine before the fangs. Watch the dark thickets.",
         ["La veuve de la brume"] = "The Widow of the Mist",
         ["Le Rateau a distancé des cavaliers sur le plateau de Mulgore. Montre-lui qu'on ne gagne pas toujours en fuyant."] = "The Rake outran riders across the Mulgore plains. Show it that fleeing doesn't always win.",
-        ["Le camp Nesingwary confie ses vieux dossiers. Une mission à la fois, dans l'ordre."] = "The Nesingwary camp hands out its old files. One quest at a time, in order.",
+        ["Accepter la mission"] = "Accept the quest",
         ["Le carnet dit qu'elle paraît sous certains cieux. Ici, pour l'instant : "] = "The journal says it appears under certain skies. Here, right now: ",
         ["Le chasseur qui court laisse des traces ; le chasseur qui traque n'en laisse aucune."] = "The hunter who runs leaves tracks; the hunter who stalks leaves none.",
         ["Le ciel s'y prête : "] = "The sky is right for it: ",
@@ -459,7 +468,7 @@ MH_TEXTES = {
         ["Traqueur de l'inconnu"] = "Tracker of the Unknown",
         ["Traqueur des neiges"] = "Snow Tracker",
         ["Traqueur des profondeurs"] = "Tracker of the Deep",
-        ["Trophées prélevés : |cffffd100"] = "Trophies taken: |cffffd100",
+        ["Pièces prélevées : |cffffd100"] = "Parts carved: |cffffd100",
         ["Tuer Humar, Vif-Crinière et Takk — les trois fiertés des plaines"] = "Slain Humar, Swiftmane and Takk — the three prides of the plains",
         ["Tuer Rotheap dans les Paluns"] = "Slain Rotheap in the Wetlands",
         ["Tuer son premier monstre du carnet"] = "Slain your first journal monster",
@@ -630,7 +639,7 @@ MH_TEXTES = {
         ["|cffffd100RÉGLAGES DU CHASSEUR|r"] = "|cffffd100HUNTER SETTINGS|r",
         ["|cffffd100Révoquer le contrat|r"] = "|cffffd100Revoke contract|r",
         ["|cffffd100STATISTIQUES DE CHASSE|r"] = "|cffffd100HUNT STATISTICS|r",
-        ["|cffffd100TROPHÉES DE CHASSE|r"] = "|cffffd100HUNTING TROPHIES|r",
+        ["|cffffd100DERNIERS SUCCÈS|r"] = "|cffffd100LATEST ACHIEVEMENTS|r",
         ["|cffffd100Titres de chasseur|r"] = "|cffffd100Hunter titles|r",
         ["|cffffd100Zone actuelle : |r"] = "|cffffd100Current zone: |r",
         ["|cffffd100[MH Hunt]|r %d entrées exportées."] = "|cffffd100[MH Hunt]|r %d entries exported.",
@@ -715,7 +724,7 @@ MH_TEXTES = {
         ["|cffffd100[MH Hunt]|r Titre affiché : « "] = " |cffffd100[MH Hunt]|r Displayed title: \" ",
         ["|cffffd100[MH Hunt]|r Tous les compteurs de prises remis à zéro (fiches, trophées et points conservés)."] = "|cffffd100[MH Hunt]|r All kill counters reset to zero (cards, trophies and points kept).",
         ["|cffffd100[MH Hunt]|r Traçage des détections de mort : |cffffff00"] = "|cffffd100[MH Hunt]|r Death detection tracing: |cffffff00",
-        ["|cffffd100[MH Hunt]|r Trophée prélevé : "] = " |cffffd100[MH Hunt]|r Trophy taken: ",
+        ["|cffffd100[MH Hunt]|r Pièce prélevée : "] = " |cffffd100[MH Hunt]|r Part carved: ",
         ["|cffffd100[MH Hunt]|r |cff888888Découpe manquée : le morceau s'est abîmé.|r"] = " |cffffd100[MH Hunt]|r |cff888888Carve missed: the piece was ruined.|r",
         ["|cffffd100[MH Hunt]|r Usage : /hunt lisere <1-5> (0 = rang réel)."] = "|cffffd100[MH Hunt]|r Usage: /hunt lisere <1-5> (0 = real rank).",
         [" chargé. /hunt pour ouvrir le carnet. "] = " loaded. /hunt to open the journal. ",
@@ -1300,6 +1309,11 @@ MHH_SUCCES = {
     { id = "naturaliste",cat = L("Le naturaliste"),  tex = "INV_Misc_Book_09",             nom = "Grand naturaliste",     desc = L("Cataloguer 20 monstres") },
     { id = "zoologue",   cat = L("Le naturaliste"),  tex = "INV_Misc_Book_11",             nom = L("Zoologue de terrain"),   desc = L("Cataloguer 50 monstres") },
     { id = "butin",      cat = L("Le naturaliste"),  tex = "INV_Misc_Bag_10",     nom = L("Curieux de butin"),      desc = L("Looter un objet bleu (ou mieux) sur un monstre du carnet") },
+    -- Les boss (débloqués par Boss.lua)
+    { id = "boss1",      cat = L("Les boss"),        tex = "INV_Misc_Head_Dragon_01",      nom = L("Première tête"),         desc = L("Vaincre un boss de donjon ou de raid") },
+    { id = "bossparfait", cat = L("Les boss"),       tex = "Spell_Holy_DivineIntervention", nom = L("Main sûre"),            desc = L("Vaincre un boss sans aucune mort dans le groupe") },
+    { id = "bossrecord", cat = L("Les boss"),        tex = "INV_Misc_PocketWatch_01",      nom = L("Plus vite que la dernière fois"), desc = L("Battre un de vos records sur un boss") },
+    { id = "boss10",     cat = L("Les boss"),        tex = "INV_Misc_Bone_HumanSkull_01",  nom = L("Mur bien garni"),        desc = L("Avoir 10 boss différents dans la salle des trophées") },
     -- Exploration
     { id = "globe",      cat = "Exploration",     tex = "Spell_Arcane_StarFire",        nom = "Globe-trotter",         desc = L("Chasses réussies dans 10 zones différentes") },
     { id = "decouverte", cat = "Exploration",     tex = "INV_Misc_Spyglass_02",        nom = L("Première découverte"),   desc = L("Croiser pour la première fois un rare") },
@@ -2933,24 +2947,21 @@ MHH_MISSIONS = {
     },
 }
 
--- Progression : appelée à chaque prise validée. Une mission déverrouillée
--- dont la cible vient d'être prise est accomplie — points + toast + carnet.
-local function VerifierMissions(nom)
-    if not DB.missions then DB.missions = {} end
-    for i, q in ipairs(MHH_MISSIONS) do
-        -- Une mission ne se valide que si elle est ACCEPTÉE (bouton
-        -- « Accepter » de la carte) — l'acceptation marque l'intention
-        if not DB.missions[q.id] and DB.missionActive == q.id and MHH_MemeBete(q.cible, nom) then
-            DB.missions[q.id] = date("%d/%m/%y")
-            DB.missionActive = nil
-            DB.points = DB.points + (q.points or 0)
-                DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r |cffa0ff50Mission accomplie :|r "
-                    .. q.titre .. " ! (+" .. (q.points or 0) .. L(" points)"))
-                ToastSucces("Interface\\Icons\\" .. (q.icone or "INV_Misc_Note_01"),
-                    L("Mission accomplie"), q.titre .. " — " .. (q.pnj or ""))
-                if MHH_RaffraichirMissions then MHH_RaffraichirMissions() end
-        end
+-- Appelée à chaque prise validée : la mission ACCEPTÉE seule compte. Le
+-- tableau et les conditions sont dans Missions.lua.
+local function VerifierMissions(nom, ctx)
+    if not (DB.missionActive and MHH_AvancerMission) then return end
+    local q, enCours, compte = MHH_AvancerMission(nom, ctx)
+    if q then
+        DB.points = DB.points + (q.points or 0)
+        DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r |cffa0ff50Mission accomplie :|r "
+            .. q.titre .. " ! (+" .. (q.points or 0) .. L(" points)"))
+        ToastSucces("Interface\\Icons\\" .. (q.icone or "INV_Misc_Note_01"),
+            L("Mission accomplie"), q.titre)
+    elseif enCours then
+        DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r |cffffc44c" .. enCours.titre .. "|r : " .. compte)
     end
+    if (q or enCours) and MHH_RaffraichirMissions then MHH_RaffraichirMissions() end
 end
 
 -- Sous-classe d'une référence d'arme (lien ou id). Sur ce client, la
@@ -3420,7 +3431,6 @@ FinChasseVictoire = function(nom)
         nomMeteoAnnonce = ""
     end
     AfficherBanniere(L("CHASSE RÉUSSIE"), 0.4, 1, 0.4, "victoire", MHH_NomAffiche(nom))
-    VerifierMissions(nom)
     if contratRempliAnnonce then
         MHH_Dire("|cffffd100[MH Hunt]|r |cffa0ff50Contrat rempli : " .. MHH_NomAffiche(nom) .. L(" !|r (+") .. (DB.contratPrime or 20) .. L(" points)"))
     else
@@ -3709,7 +3719,7 @@ FinChasseVictoire = function(nom)
     do
         local extraits = {}
         if #piecesOK > 0 then
-            extraits[#extraits + 1] = (#piecesOK == 1 and L("Trophée prélevé : ") or L("Trophées prélevés : "))
+            extraits[#extraits + 1] = (#piecesOK == 1 and L("Pièce prélevée : ") or L("Pièces prélevées : "))
                 .. table.concat(piecesOK, ", ") .. "."
         end
         if manques > 0 then
@@ -3835,13 +3845,18 @@ FinChasseVictoire = function(nom)
     if cleMeteoPrise == "snow" then DebloquerSucces("neige") end
     -- Rumeurs de guilde (missions cachées) : condition bizarre vérifiée
     -- à la prise — dague, minuit, neige, pugilat… selon la rumeur active
-    VerifierMissionsCachees(nom, {
+    local ctxPrise = {
         viePerdue = viePerdue,
         meteo = cleMeteoPrise,
         niveau = chasseNiveau,
         niveauJoueur = (UnitLevel and UnitLevel("player") or nil),
         heure = HeureJeu(),
-    })
+        duree = info.derniereDuree,
+        zone = GetZoneText(),
+        zoneBete = MHH_CATALOGUE[nom],
+    }
+    VerifierMissions(nom, ctxPrise)
+    VerifierMissionsCachees(nom, ctxPrise)
     local h, fm, tk = (DB.chasses["Humar le Seigneur hautain"] or DB.chasses["Humar le Fier"]),
         (DB.chasses["Flinkmähne"] or DB.chasses["Vif-Crinière"]
             or DB.chasses["Vif-crins"] or DB.chasses["Vif-Crins"]),
@@ -8094,8 +8109,8 @@ end
 end -- fin bloc page Contrats
 
 -- ================= PAGE MISSIONS =================
--- Les quêtes scénarisées du camp Nesingwary : cartes parchemin empilées,
--- verrouillées/terminées façon carnet de chasse MH. Séquentielles.
+-- Le tableau du jour (Missions.lua) : trois cartes parchemin au choix, une
+-- seule acceptée à la fois, puis la rumeur de guilde.
 do
 local missionsFond = CreateFrame("Frame", nil, pageMissions, MHH_TEMPLATE_BACKDROP)
 missionsFond:SetPoint("TOPLEFT", pageMissions, "TOPLEFT", 44, -42)
@@ -8123,7 +8138,7 @@ missionsTitre:SetPoint("CENTER", missionsFond, "TOP", 0, -17)
 missionsTitre:SetText(L("|cffffd100MISSIONS DE CHASSE|r"))
 local missionsSousTitre = missionsFond:CreateFontString(nil, "OVERLAY", "MHHFontHighlightSmall")
 missionsSousTitre:SetPoint("CENTER", missionsFond, "TOPLEFT", 264, -47)
-missionsSousTitre:SetText(L("Le camp Nesingwary confie ses vieux dossiers. Une mission à la fois, dans l'ordre."))
+missionsSousTitre:SetText(L("Trois missions au tableau chaque jour, choisies pour ton niveau. Prends celle qui te tente."))
 -- Liste défilante : cartes agrandies, toutes les missions ne tiennent
 -- pas dans la vue — même patron que la page Succès
 local missionsScroll = CreateFrame("ScrollFrame", nil, missionsFond, "UIPanelScrollFrameTemplate")
@@ -8186,13 +8201,9 @@ end
 -- Empilement : hauteur variable selon le contenu de la carte — pas de
 -- place morte sous les missions sans condition ni météo
 local yMission = 0
-for i, q in ipairs(MHH_MISSIONS) do
+for i = 1, 3 do
     local c = CreateFrame("Frame", nil, missionsContenu, MHH_TEMPLATE_BACKDROP)
-    -- Corps : citation (2 lignes) + ligne vide + objectif + ligne vide
-    -- + récompense ; condition = +1 ligne, bloc météo = +2 (vide + texte)
-    local hCarte = 114
-        + ((q.condition and q.condition ~= "") and 12 or 0)
-        + (q.meteo and 24 or 0)
+    local hCarte = 118 -- ajustée au texte par EmpilerMissions
     c:SetPoint("TOPLEFT", missionsContenu, "TOPLEFT", 0, -yMission)
     c:SetSize(508, hCarte)
     yMission = yMission + hCarte + 6
@@ -8218,13 +8229,21 @@ for i, q in ipairs(MHH_MISSIONS) do
     accepterTxt:SetPoint("CENTER")
     accepterTxt:SetText("|cfff1e6cbAccepter la mission|r")
     accepter:SetScript("OnClick", function()
-        DB.missionActive = q.id
-        if DB.config.son then JouerRugissement() end -- rugissement d'engagement
-        DEFAULT_CHAT_FRAME:AddMessage(L("|cffffd100[MH Hunt]|r |cffffc44cMission acceptée :|r ")
-            .. q.titre .. L(" — objectif : |cffffff00") .. (MHH_NOM_AFFICHAGE[q.cible] or q.cible) .. "|r.")
+        local o = cartesMission[i].offre
+        local q = o and MHH_MissionParId(o.id)
+        if not q or o.fait then return end
+        if DB.missionActive == q.id then
+            DB.missionActive = nil
+            DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r " .. L("Mission abandonnée : ") .. q.titre)
+        else
+            DB.missionActive = q.id
+            if DB.config.son then JouerRugissement() end -- rugissement d'engagement
+            DEFAULT_CHAT_FRAME:AddMessage(L("|cffffd100[MH Hunt]|r |cffffc44cMission acceptée :|r ")
+                .. q.titre .. L(" — objectif : |cffffff00") .. MHH_ObjectifMission(o) .. "|r.")
+        end
         MHH_RaffraichirMissions()
     end)
-    cartesMission[i] = { titre = t, etat = s, corps = corps, carte = c, accepter = accepter,
+    cartesMission[i] = { titre = t, etat = s, corps = corps, carte = c, accepter = accepter, accepterTxt = accepterTxt,
         papier = papier, bande = bande, img = img }
     -- avis de quête : portrait ferré, difficulté en étoiles, sceau une fois faite
     local ui = cartesMission[i]
@@ -8233,9 +8252,7 @@ for i, q in ipairs(MHH_MISSIONS) do
     cadre:SetTexture("Interface\\AddOns\\MHHunt\\Textures\\UI\\avis_cadre.tga")
     cadre:SetSize(74, 74)
     cadre:SetPoint("CENTER", c, "TOPLEFT", 43, -66)
-    local niv = MHH_NiveauDe(q.cible)
-    MHH_Etoiles(c, 43, -106, 12, 11)(niv > 0 and math.min(5, math.ceil(niv / 12))
-        or math.min(5, math.ceil(i * 5 / #MHH_MISSIONS)))
+    ui.etoiles = MHH_Etoiles(c, 43, -106, 12, 11)
     ui.sceau = c:CreateTexture(nil, "OVERLAY", nil, 4)
     ui.sceau:SetTexture("Interface\\AddOns\\MHHunt\\Textures\\UI\\patte_fait.tga")
     ui.sceau:SetSize(72, 72)
@@ -8290,7 +8307,9 @@ local function EmpilerMissions()
         carte:SetPoint("TOPLEFT", missionsContenu, "TOPLEFT", 0, -y)
         y = y + h + 6
     end
-    for _, ui in ipairs(cartesMission) do Placer(ui.carte, ui.corps, 118) end
+    for _, ui in ipairs(cartesMission) do
+        if ui.offre then Placer(ui.carte, ui.corps, 118) end
+    end
     Placer(rumeur, rumeurCorps, 108)
     missionsContenu:SetHeight(y)
 end
@@ -8298,25 +8317,26 @@ end
 -- VerifierMissions au fil des prises)
 MHH_RaffraichirMissions = function()
     if not DB.missions then DB.missions = {} end
-    for i, q in ipairs(MHH_MISSIONS) do
-        local ui = cartesMission[i]
-        local faite = DB.missions[q.id]
-        local deverrouillee = (i == 1) or DB.missions[MHH_MISSIONS[i-1].id]
-        local acceptee = (DB.missionActive == q.id)
-        ui.titre:SetText("|cfff1e6cb" .. i .. ". " .. q.titre .. "|r  |cffddbd7c— " .. q.pnj .. "|r")
+    local offres = MHH_TableauMissions and MHH_TableauMissions() or {}
+    for i, ui in ipairs(cartesMission) do
+        local o = offres[i]
+        local q = o and MHH_MissionParId(o.id)
+        ui.offre = q and o or nil
+        ui.carte:SetShown(q ~= nil)
+        if q then
+        local faite = o.fait
+        local acceptee = not faite and DB.missionActive == q.id
+        ui.titre:SetText("|cfff1e6cb" .. q.titre .. "|r  |cffddbd7c— " .. (q.pnj or L("Le camp Nesingwary")) .. "|r")
         if faite then
             ui.etat:SetText(L("|cffa0ff50TERMINÉE ") .. faite .. "|r")
             ui.accepter:Hide()
-        elseif deverrouillee and acceptee then
-            ui.etat:SetText("|cffffc44cEN COURS|r")
-            ui.accepter:Hide()
-        elseif deverrouillee then
-            ui.etat:SetText("")
-            ui.accepter:Show()
         else
-            ui.etat:SetText((L("|cff888888VERROUILLÉE|r"):gsub("ff888888", "ffc9bfae")))
-            ui.accepter:Hide()
+            ui.etat:SetText("")
+            ui.accepterTxt:SetText("|cfff1e6cb" .. (acceptee and L("Abandonner") or L("Accepter la mission")) .. "|r")
+            ui.accepter:Show()
         end
+        local niv = q.cible and MHH_NiveauDe(q.cible) or 0
+        ui.etoiles(q.etoiles or (niv > 0 and math.min(5, math.ceil(niv / 12))) or 2)
         -- Aération : condition météo et récompense ont chacune leur ligne
         local cond = (q.condition and q.condition ~= "") and ("\n|cffd9b56a" .. q.condition .. "|r") or ""
         -- Condition météo vérifiable : affichage en direct (client Forever)
@@ -8344,18 +8364,21 @@ MHH_RaffraichirMissions = function()
             end
         end
         ui.corps:SetText(Encre("|cffd9b56a« " .. q.citation .. " »|r\n\n"
-            .. L("Objectif : |cffffff00") .. (MHH_NOM_AFFICHAGE[q.cible] or q.cible) .. "|r (" .. q.zone .. ")" .. cond
+            .. L("Objectif : |cffffff00") .. MHH_ObjectifMission(o) .. "|r" .. (q.zone and (" (" .. q.zone .. ")") or "") .. cond
             .. meteoTxt
-            .. "\n\n|cffffd100+" .. q.points .. L(" points|r |cffc9a24a(") .. q.recompense .. ")|r"))
+            .. "\n\n|cffffd100+" .. q.points .. L(" points|r |cffc9a24a(") .. (q.recompense or L("Prime du tableau")) .. ")|r"))
         -- bandeau et papier selon l'état de la mission
-        local verrou = not deverrouillee and not faite
         if faite then ui.bande:SetColorTexture(0.20, 0.33, 0.17, 1)
-        elseif verrou then ui.bande:SetColorTexture(0.30, 0.27, 0.23, 1)
         elseif acceptee then ui.bande:SetColorTexture(0.55, 0.17, 0.10, 1)
         else ui.bande:SetColorTexture(0.11, 0.33, 0.29, 1) end
         ui.sceau:SetShown(faite and true or false)
-        if verrou then ui.papier:SetVertexColor(0.70, 0.66, 0.60) else ui.papier:SetVertexColor(1, 1, 1) end
-        PortraitMission(ui.img, q.id, verrou)
+        if q.souple then
+            ui.img:SetTexCoord(0, 1, 0, 1)
+            ui.img:SetTexture("Interface\\AddOns\\MHHunt\\Textures\\UI\\vignette_traque.tga")
+        else
+            PortraitMission(ui.img, q.id)
+        end
+        end
     end
     -- Rumeur de guilde : révélée au tirage du jour, « EN COURS » une fois
     -- acceptée ; sous le rang requis, seul un murmure verrouillé s'affiche.
@@ -9069,7 +9092,7 @@ end
 -- Verrouillés = icône grise/délavée ; débloqués = icône en couleur, tooltip.
 local vitrineLabel = pageProfil:CreateFontString(nil, "OVERLAY", "MHHFontNormal")
 vitrineLabel:SetPoint("TOPLEFT", pageProfil, "TOPLEFT", 368, -72)
-vitrineLabel:SetText(L("|cffffd100TROPHÉES DE CHASSE|r"))
+vitrineLabel:SetText(L("|cffffd100DERNIERS SUCCÈS|r"))
 local TROPHEES = { "premiere", "intact", "nocturne", "grandgibier", "piege" }
 local vitrineTrophees = {}
 local sucInfo = {}
@@ -9438,7 +9461,7 @@ RaffraichirProfil = function()
         L("Succès obtenus : |cffffd100") .. nbSucces .. "|r/" .. #MHH_SUCCES,
         L("Zones de chasse visitées : |cffffd100") .. nbZones .. "|r",
         L("Meilleure série sans mourir : |cffffd100") .. (DB.serie or 0) .. "|r",
-        L("Trophées prélevés : |cffffd100") .. nbTrophees .. "|r",
+        L("Pièces prélevées : |cffffd100") .. nbTrophees .. "|r",
     }, "\n"))
     -- chiffres en or doux plutôt qu'en jaune vif
     local stats = (profilStats:GetText() or ""):gsub("ffffd100", "ffddbd7c")
@@ -11061,6 +11084,7 @@ SlashCmdList["LACHASSE"] = function(msg)
         -- et toutes les missions accomplies redeviennent à faire.
         DB.missions = {}
         DB.missionActive = nil
+        DB.tableau = nil -- nouveau tirage au prochain affichage
         DB.missionCacheeActive = nil -- rumeur active abandonnée…
         DB.missionCacheeJour = nil   -- …et le tirage du jour refait au log
         DEFAULT_CHAT_FRAME:AddMessage(L("|cffffd100[MH Hunt]|r Missions remises à zéro — mission active abandonnée, toutes les missions redeviennent disponibles."))

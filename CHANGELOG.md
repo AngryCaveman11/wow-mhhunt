@@ -2,13 +2,16 @@
 
 - Salle des trophées (`/mhtrophees`, page Boss ou refuge) : une plaque par boss vaincu, donjon par donjon, avec sa tête en 3D ; plaque dorée s'il est tombé sans aucune mort
 - Les récompenses de missions s'exposent sur l'étagère
+- Missions refaites : trois au choix chaque jour, selon ton niveau et ta faction, sans ordre imposé. Aux dossiers du camp s'ajoutent sept missions souples (une région, contre la montre, sans une égratignure…). Tes missions accomplies sont gardées
+- Quatre succès de boss
+- La vitrine de la page Guilde s'appelle « Derniers succès », et les morceaux prélevés sur les bêtes des « pièces », pour ne plus confondre avec les trophées
 - Aménagements des enclos repeints : feu, rochers, ossuaire, bannière, mare et totem
+- Nouveau papier, plus net, dans les fenêtres du camp, les avis, les contrats, les missions et les options ; gravure du campement au refuge
 
 # MHHunt 0.12.1
 
 - Missions et contrats : la bête est reconnue sous tous ses noms. Les missions se valident enfin sur un jeu en anglais, et quand le serveur utilise une autre traduction
 - La carte de mission affiche le nom de la bête tel que le jeu l'écrit
-- Nouveau papier, plus net, dans les fenêtres du camp, les avis, les contrats, les missions et les options ; gravure du campement au refuge
 
 # MHHunt 0.12.0 — « Les Boss »
 

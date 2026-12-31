@@ -13,6 +13,7 @@ Police.lua
 Decor.lua
 Fiche.lua
 mhhunt.lua
+Missions.lua
 Vignettes.lua
 Alertes.lua
 Specimens.lua
