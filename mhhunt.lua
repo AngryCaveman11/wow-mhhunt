@@ -2173,7 +2173,7 @@ MHH_RARES_PAR_ID = {}
 -- Versionning : v1.0 = version de SORTIE. En attendant, on est en
 -- pré-version 0.x — incrémenter la décimale à chaque jalon (icônes
 -- de gibier, ménagerie, etc.) jusqu'à la sortie.
-local MHH_VERSION = "0.12.1"
+local MHH_VERSION = "0.13.0"
 
 MHH_NOM_AFFICHAGE = {}
 -- Une même bête sous tous ses noms (français, anglais, anciennes

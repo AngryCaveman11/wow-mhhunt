@@ -290,6 +290,7 @@ local function Creer()
     end)
     -- pensionnaires
     U.Aplat(W, 12, -88, 436, 1, 0.34, 0.20, 0.09, 1, "ARTWORK")
+    U.Bouton(W, 364, -90, 84, 17, L("Trophées"), function() if MHH_OuvrirTrophees then MHH_OuvrirTrophees() end end)
     W.reserve = U.Txt(W, 9.5, U.BRUN, 18, -93)
     W.vide = U.Txt(W, 11, U.BRUN, 230, -160, 360, "CENTER")
     W.vide:SetText(L("Aucun pensionnaire pour l'instant : capture un spécimen à la chasse."))

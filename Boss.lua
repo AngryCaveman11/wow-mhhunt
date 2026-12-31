@@ -74,8 +74,24 @@ local function Regarder(c)
     end
 end
 
+-- numéro du boss, pour accrocher sa tête dans la salle des trophées
+local function Identifier(c)
+    local function Essayer(u)
+        if c.npc or not Clair(UnitExists(u)) then return end
+        if Clair((UnitName(u))) ~= c.nom then return end
+        local guid = Clair((UnitGUID(u)))
+        if type(guid) ~= "string" or guid:match("^Player") then return end
+        c.npc = tonumber(guid:match("^%a+%-%d+%-%d+%-%d+%-%d+%-(%d+)%-") or guid:match("%-(%d+)$"))
+    end
+    for i = 1, 5 do Essayer("boss" .. i) end
+    Essayer("target")
+    for i = 1, 4 do Essayer("party" .. i .. "target") end
+    for i = 1, 40 do Essayer("raid" .. i .. "target") end
+end
+
 local function Suivre(c)
     if combat ~= c then return end
+    if not c.npc and c.nom then pcall(Identifier, c) end
     if GetTime() - c.debut > 3600 then combat = nil return end -- fin jamais annoncée
     Regarder(c)
     C_Timer.After(0.5, function() Suivre(c) end)
@@ -131,6 +147,7 @@ local function Fin(id, nom, victoire)
     b.nom, b.lieu, b.raid = nom or b.nom or "?", lieu, raid or nil
     b.diff = nomDiff ~= "" and nomDiff or nil
     b.carte = carte or b.carte
+    b.npc = suivi and c.npc or b.npc
     b.kills, b.derniere = b.kills + 1, time()
     b.duree = suivi and math.floor(GetTime() - c.debut + 0.5) or nil
     b.morts = suivi and c.lu and c.morts or nil
@@ -161,7 +178,7 @@ local ev = CreateFrame("Frame")
 for _, e in ipairs({ "ENCOUNTER_START", "ENCOUNTER_END" }) do pcall(ev.RegisterEvent, ev, e) end
 ev:SetScript("OnEvent", function(_, evenement, id, nom, _, _, succes)
     if evenement == "ENCOUNTER_START" then
-        combat = { id = tonumber(Clair(id)), debut = GetTime(), morts = 0, etat = {} }
+        combat = { id = tonumber(Clair(id)), nom = Clair(nom), debut = GetTime(), morts = 0, etat = {} }
         Suivre(combat)
     else
         succes = Clair(succes)

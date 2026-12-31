@@ -6,7 +6,7 @@
 ## Category-frFR: La Chasse
 ## Category-enUS: The Hunt
 ## SavedVariablesPerCharacter: LaChasseDB
-## Version: 0.12.1
+## Version: 0.13.0
 
 MHHuntData.lua
 Police.lua
@@ -30,3 +30,4 @@ Carte.lua
 Refuge.lua
 Carton.lua
 Titres.lua
+Trophees.lua

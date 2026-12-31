@@ -1,3 +1,9 @@
+# MHHunt 0.13.0 — « La salle des trophées »
+
+- Salle des trophées (`/mhtrophees`, page Boss ou refuge) : une plaque par boss vaincu, donjon par donjon, avec sa tête en 3D ; plaque dorée s'il est tombé sans aucune mort
+- Les récompenses de missions s'exposent sur l'étagère
+- Aménagements des enclos repeints : feu, rochers, ossuaire, bannière, mare et totem
+
 # MHHunt 0.12.1
 
 - Missions et contrats : la bête est reconnue sous tous ses noms. Les missions se valident enfin sur un jeu en anglais, et quand le serveur utilise une autre traduction
