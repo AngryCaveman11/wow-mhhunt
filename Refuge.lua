@@ -271,6 +271,7 @@ end
 
 local function Creer()
     W = U.Fenetre("MHH_Refuge", 460, 428, L("LE REFUGE"), { 0.20, 0.33, 0.17 })
+    U.Image(W, 0, 0, 460, 428, T .. "UI\\fond_refuge.tga", "BACKGROUND", 1) -- le camp, en gravure
     -- commande du jour
     U.Txt(W, 10.5, { 0.16, 0.36, 0.10 }, 18, -40):SetText(L("La commande de Gazleu"))
     W.tache = U.Txt(W, 11, U.ENCRE, 18, -55, 320)
@@ -298,7 +299,9 @@ local function Creer()
         local cadre = CreateFrame("Frame", nil, W)
         cadre:SetPoint("TOPLEFT", W, "TOPLEFT", 12, y)
         cadre:SetSize(436, 38)
-        U.Aplat(cadre, 0, 0, 436, 36, 0.55, 0.38, 0.18, 0.14, "BORDER")
+        -- bande claire : les textes restent lisibles sur la gravure
+        U.Aplat(cadre, 0, 0, 436, 36, 0.93, 0.86, 0.71, 0.62, "BORDER")
+        U.Aplat(cadre, 0, -35, 436, 1, 0.55, 0.38, 0.18, 0.43, "BORDER", 1)
         local l = { cadre = cadre }
         l.img = U.Image(cadre, 3, -2, 32, 32)
         l.nom = U.Txt(cadre, 11, U.ENCRE, 42, -5, 180)

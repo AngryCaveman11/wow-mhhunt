@@ -2,6 +2,7 @@
 
 - Missions et contrats : la bête est reconnue sous tous ses noms. Les missions se valident enfin sur un jeu en anglais, et quand le serveur utilise une autre traduction
 - La carte de mission affiche le nom de la bête tel que le jeu l'écrit
+- Nouveau papier, plus net, dans les fenêtres du camp, les avis, les contrats, les missions et les options ; gravure du campement au refuge
 
 # MHHunt 0.12.0 — « Les Boss »
 
