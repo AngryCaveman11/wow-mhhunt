@@ -4,6 +4,7 @@
 - En-têtes illustrés pour les Mortemines, le Donjon d'Ombrecroc et le Monastère écarlate, premiers d'une série
 - Couronne d'or quand le dernier combat bat l'ancien record
 - Message dans le chat à chaque victoire, selon le réglage `/hunt chat`
+- Carte de chasseur : tes boss vaincus, tes victoires sans mort et ton dernier boss, visibles aussi par ceux qui la reçoivent
 - Grands titres animés à l'écran : « Quête accomplie » après une chasse, « Boss vaincu » après un boss, avec le temps et les récompenses
 - Cuir du carnet redessiné, plus net
 - Page en français et en anglais, sans autre addon nécessaire

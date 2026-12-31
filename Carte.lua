@@ -69,6 +69,36 @@ local function NomComplet(unite)
     return prenom .. "-" .. suite
 end
 
+-- ================= BOSS (page Boss, voir Boss.lua) =================
+if MH_TEXTES and MH_TEXTES.en then
+    for fr, en in pairs({
+        [" boss vaincu"] = " boss slain", [" boss vaincus"] = " bosses slain",
+        [" victoire"] = " kill", [" victoires"] = " kills",
+        [" sans mort"] = " deathless", ["Dernier : "] = "Latest: ",
+        ["Aucun boss vaincu"] = "No boss slain yet",
+        ["Les donjons et raids t'attendent"] = "Dungeons and raids await",
+    }) do
+        MH_TEXTES.en[fr] = MH_TEXTES.en[fr] or en
+    end
+end
+
+-- boss différents, victoires, victoires sans mort, puis le dernier vaincu et
+-- son meilleur temps
+local function MesBoss(d)
+    local r = { n = 0, victoires = 0, parfaits = 0, nom = "", record = 0 }
+    local vus, date = {}, -1
+    for cle, b in pairs(d.boss or {}) do
+        local id = tostring(cle):match("^%d+") or cle
+        if not vus[id] then vus[id] = true r.n = r.n + 1 end
+        r.victoires = r.victoires + (b.kills or 0)
+        r.parfaits = r.parfaits + (b.parfaits or 0)
+        if (b.derniere or 0) > date then
+            date, r.nom, r.record = b.derniere or 0, b.nom or "", b.record or 0
+        end
+    end
+    return r
+end
+
 -- ================= MA CARTE =================
 local function MaCarte()
     local d = DB()
@@ -118,6 +148,7 @@ local function MaCarte()
         local v = m.affinite or 0
         if v > lien or (v == lien and nom < c.compagnon) then c.compagnon, lien = nom, v end
     end
+    c.boss = MesBoss(d)
     local reglage = d.carte or {}
     c.decor = EST_DECOR[reglage.decor] and reglage.decor or "campement"
     c.pose = reglage.pose or 1
@@ -137,7 +168,13 @@ local function Coder(c)
     for _, a in ipairs(c.armes) do armes[#armes + 1] = ARMES[a.nom] .. ":" .. a.n end
     msg = msg:sub(1, -2)
     local fin = table.concat(armes, ";") .. "~" .. Propre(c.compagnon, 26)
-    if #msg + #fin <= 255 then msg = msg .. fin end
+    -- les boss, en dernier : les versions d'avant ignorent ce champ
+    local b = c.boss
+    local chiffres = "~" .. b.n .. ":" .. b.victoires .. ":" .. b.parfaits
+    local dernier = b.nom ~= "" and (":" .. b.record .. ":" .. Propre(b.nom, 26):gsub("[:;]", "")) or ""
+    if #msg + #fin + #chiffres + #dernier <= 255 then msg = msg .. fin .. chiffres .. dernier
+    elseif #msg + #fin + #chiffres <= 255 then msg = msg .. fin .. chiffres
+    elseif #msg + #chiffres + 1 <= 255 then msg = msg .. "~" .. chiffres end
     if #msg > 255 then msg = msg:sub(1, 255):gsub("[\192-\255][\128-\191]*$", "") end
     return msg
 end
@@ -154,6 +191,12 @@ local function Decoder(msg, expediteur)
         succes = Nombre(t[17], 999), compagnon = Propre(t[19], 26), pose = 1 }
     for k, n in (t[18] or ""):gmatch("(%w+):(%d+)") do
         if NOM_ARME[k] and #c.armes < 3 then c.armes[#c.armes + 1] = { nom = NOM_ARME[k], n = Nombre(n) } end
+    end
+    local n, v, p, suite = (t[20] or ""):match("^(%d+):(%d+):(%d+)(.*)$")
+    if n then
+        local record, nomB = suite:match("^:(%d+):(.+)$")
+        c.boss = { n = Nombre(n, 999), victoires = Nombre(v, 99999), parfaits = Nombre(p, 99999),
+            nom = Propre(nomB, 26), record = Nombre(record, 7200) }
     end
     for nom, n in t[11]:gmatch("([^:;]+):(%d+)") do
         if #c.proies < 3 then c.proies[#c.proies + 1] = { nom = Propre(nom, 26), n = Nombre(n) } end
@@ -499,6 +542,16 @@ local function Creer()
     W.titreJ = U.Txt(P, 10, U.OR, 134, -70, 226, "TOP")
     W.nomCompagnon = U.Txt(P, 10, U.CREME, 248, -346, nil, "CENTER")
 
+    -- boss de donjon et de raid, sous le nom
+    local B = CreateFrame("Frame", nil, P)
+    B:SetAllPoints(P)
+    W.boss = B
+    Panneau(B, 14, -89, 240, 32)
+    U.Image(B, 19, -94, 22, 22, "Interface\\Icons\\INV_Misc_Head_Dragon_01", "ARTWORK"):SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    W.bossTotal = U.Txt(B, 10, U.CREME, 47, -94, 202)
+    W.bossDernier = U.Txt(B, 9, U.OR, 47, -107, 202)
+    for _, t in ipairs({ W.bossTotal, W.bossDernier }) do pcall(function() t:SetWordWrap(false) end) end
+
     -- rang : emblème, niveau en grand, progression
     Panneau(P, 316, -44, 250, 66)
     W.medaille = U.Image(P, 320, -48, 58, 58, nil, "OVERLAY")
@@ -672,6 +725,23 @@ local function Remplir(i)
     pcall(function() MHH_Police(W.nom, #(c.nom or "") > 20 and 15 or 18) end)
     W.nom:SetText(c.nom or "?")
     W.titreJ:SetText(c.titre ~= "" and ("« " .. c.titre .. " »") or "")
+    -- une carte d'une ancienne version ne dit rien des boss : pas de panneau
+    local b = c.boss
+    W.boss:SetShown(b ~= nil)
+    if b and b.n > 0 then
+        W.bossTotal:SetText(b.n .. (b.n == 1 and L(" boss vaincu") or L(" boss vaincus"))
+            .. "  ·  " .. b.victoires .. (b.victoires == 1 and L(" victoire") or L(" victoires"))
+            .. (b.parfaits > 0 and ("  ·  " .. b.parfaits .. L(" sans mort")) or ""))
+        local temps = ""
+        if b.record > 0 then
+            temps = "  |cfff0d07a" .. (b.record < 60 and (b.record .. " s")
+                or ("%d min %02d s"):format(math.floor(b.record / 60), b.record % 60)) .. "|r"
+        end
+        W.bossDernier:SetText(b.nom ~= "" and (L("Dernier : ") .. b.nom .. temps) or "")
+    elseif b then
+        W.bossTotal:SetText(L("Aucun boss vaincu"))
+        W.bossDernier:SetText(rang == 0 and L("Les donjons et raids t'attendent") or "")
+    end
     local rangs = MHH_RANGS or {}
     local ici, apres = rangs[c.rang], rangs[c.rang + 1]
     W.rang:SetText(coul .. (ici and ici.nom or "?") .. "|r")
