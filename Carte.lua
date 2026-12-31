@@ -227,7 +227,7 @@ local AMBIANCES = {
     desert = { oiseaux = 2, poussieres = 34 },
     marais = { lucioles = 12, brume = 4 },
     montagne = { neige = 34 },
-    neige = { neige = 40, feu = { 220, 248 }, braises = 9 },
+    neige = { neige = 40 },
     cote = { oiseaux = 5, poussieres = 10, brume = 1 },
     volcan = { braises = 26, brume = 2, brumeTeinte = { 0.20, 0.10, 0.08 } },
 }
@@ -382,15 +382,94 @@ local function Animer(W, decor)
     end
 end
 
+-- Lumière des modèles accordée au décor (nil = lumière du jeu)
+local LUMIERES = {
+    neige = { amb = { 0.55, 0.64, 0.86 }, fa = 0.85, dir = { 1.0, 0.74, 0.52 }, fd = 0.70 },
+}
+local LUMIERE_NEUTRE = { amb = { 1, 1, 1 }, fa = 0.70, dir = { 1, 0.96, 0.86 }, fd = 0.80 }
+
+local function Eclairer(m, l)
+    if not m or not m.SetLight then return end
+    -- la forme de SetLight change d'un client à l'autre : on essaie les deux
+    local ok = CreateColor and CreateVector3D and pcall(m.SetLight, m, true, {
+        omnidirectional = false, point = CreateVector3D(-0.4, 0.8, -0.45),
+        ambientIntensity = l.fa, ambientColor = CreateColor(l.amb[1], l.amb[2], l.amb[3]),
+        diffuseIntensity = l.fd, diffuseColor = CreateColor(l.dir[1], l.dir[2], l.dir[3]),
+    })
+    if not ok then
+        pcall(m.SetLight, m, true, false, -0.4, 0.8, -0.45,
+            l.fa, l.amb[1], l.amb[2], l.amb[3], l.fd, l.dir[1], l.dir[2], l.dir[3])
+    end
+end
+
+-- congères devant les pieds et flocons au premier plan
+local function PremierPlan(W)
+    local f = CreateFrame("Frame", nil, W)
+    f:SetAllPoints(W)
+    f:SetFrameLevel(W:GetFrameLevel() + 6)
+    local c = U.Image(f, 6, -36, 568, 320, T .. "Carte\\neige_devant.tga", "ARTWORK", 1)
+    c:SetAlpha(0.97)
+    local flocons = {}
+    for i = 1, 18 do
+        local t = f:CreateTexture(nil, "ARTWORK", nil, 2)
+        t:SetTexture(T .. "Vie\\point.tga")
+        flocons[i] = { t = t, x = math.random(8, 320), y = math.random(0, 316),
+            v = math.random(24, 48), c = math.random(3, 6) }
+    end
+    local age = 0
+    f:SetScript("OnUpdate", function(_, dt)
+        age = age + math.min(dt or 0, 0.1)
+        for i, g in ipairs(flocons) do
+            g.t:SetSize(g.c, g.c)
+            g.t:SetVertexColor(1, 1, 1, 0.6)
+            g.t:ClearAllPoints()
+            g.t:SetPoint("CENTER", W, "TOPLEFT", 6 + g.x + 9 * math.sin(age * 0.8 + i), -36 - (g.y + g.v * age) % 316)
+        end
+    end)
+    return f
+end
+
+local function Accorder(W, decor)
+    local neige = decor == "neige"
+    if neige and not W.devant then W.devant = PremierPlan(W) end
+    if W.devant then W.devant:SetShown(neige) end
+    -- dans la neige, les ombres sont bleues et fuient le couchant
+    for _, o in ipairs(W.ombres) do
+        o.t:ClearAllPoints()
+        o.t:SetPoint("TOPLEFT", W, "TOPLEFT", o.x + (neige and -14 or 0), o.y)
+        o.t:SetWidth(o.w * (neige and 1.15 or 1))
+        if neige then o.t:SetVertexColor(0.04, 0.07, 0.18, o.a)
+        else o.t:SetVertexColor(0.03, 0.015, 0, o.a) end
+    end
+    -- un contact serré sous chaque patte du compagnon (dans la neige)
+    if neige and not W.pattes then
+        W.pattes = {}
+        for i, p in ipairs({ { 213, -321, 54, 15 }, { 273, -317, 50, 13 } }) do
+            local t = U.Image(W, p[1] - p[3] / 2, p[2] + p[4] / 2, p[3], p[4], T .. "Carte\\ombre.tga", "ARTWORK", 5)
+            t:SetVertexColor(0.02, 0.04, 0.12, 0.95)
+            W.pattes[i] = t
+        end
+    end
+    for _, t in ipairs(W.pattes or {}) do t:SetShown(neige and W.compagnon:IsShown()) end
+    local l = LUMIERES[decor]
+    if l or W.eclaire then
+        W.eclaire = l ~= nil
+        Eclairer(W.modele, l or LUMIERE_NEUTRE)
+        Eclairer(W.compagnon, l or LUMIERE_NEUTRE)
+    end
+end
+
 local function Creer()
     W = U.Fenetre("MHH_CarteChasseur", 580, 392, L("CARTE DE CHASSEUR"))
     -- le décor du fond
     W.lisere = U.Aplat(W, 5, -35, 570, 322, 0.78, 0.62, 0.30, 1, "ARTWORK", 0)
     W.decor = U.Image(W, 6, -36, 568, 320, nil, "ARTWORK", 2)
     -- ombres de contact, sous les pieds : une large et douce, un cœur plus dense
+    W.ombres = {}
     local function Ombre(cx, cy, w, h, a, n)
         local t = U.Image(W, cx - w / 2, cy + h / 2, w, h, T .. "Carte\\ombre.tga", "ARTWORK", n)
         t:SetVertexColor(0.03, 0.015, 0, a)
+        W.ombres[#W.ombres + 1] = { t = t, x = cx - w / 2, y = cy + h / 2, w = w, a = a }
         return t
     end
     W.sol = Ombre(96, -330, 160, 36, 0.70, 3)
@@ -583,6 +662,11 @@ local function Remplir(i)
             if W.compagnon.SetCamDistanceScale then W.compagnon:SetCamDistanceScale(1.1) end
         end)
     end
+
+    -- après le chargement des modèles, qui remet la lumière à zéro
+    Accorder(W, decor)
+    W.modele:SetScript("OnModelLoaded", function(m) if LUMIERES[decor] then Eclairer(m, LUMIERES[decor]) end end)
+    W.compagnon:SetScript("OnModelLoaded", function(m) if LUMIERES[decor] then Eclairer(m, LUMIERES[decor]) end end)
 
     -- prénom et nom : la taille baisse un peu si c'est long
     pcall(function() MHH_Police(W.nom, #(c.nom or "") > 20 and 15 or 18) end)

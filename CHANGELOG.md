@@ -8,6 +8,7 @@
 - Cuir du carnet redessiné, plus net
 - Page en français et en anglais, sans autre addon nécessaire
 - Six nouveaux décors peints pour la carte de chasseur : désert, montagne, volcan, marais, neige et côte
+- Décor neige : promontoire au premier plan, neige aux pieds, flocons et ombres assorties
 - Le message « Sac d'herbes plein » ne s'affiche plus qu'une fois, tant que le sac reste plein
 
 # MHHunt 0.11.0 — « Trois Cœurs »
