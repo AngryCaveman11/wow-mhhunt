@@ -224,7 +224,9 @@ local function Rafraichir()
     local liste = Pensionnaires()
     local pages = math.max(1, math.ceil(#liste / PAR_PAGE))
     page = math.max(1, math.min(pages, page))
-    W.page:SetText(page .. " / " .. pages)
+    W.page:SetText(pages > 1 and (page .. " / " .. pages) or "")
+    W.avant:SetShown(pages > 1)
+    W.apres:SetShown(pages > 1)
     W.reserve:SetText(L("Viandes ") .. (d.viande or 0) .. L("   Herbes ") .. (d.herbe or 0)
         .. L("   Expéditions ") .. NbExpeditions() .. "/" .. MAX_EXPE)
     W.vide:SetShown(#liste == 0)
@@ -262,8 +264,8 @@ local function Rafraichir()
     local a = d.amenagements[b] or {}
     for i, dc in ipairs(DECORS) do
         local btn = W.decors[i]
-        btn.img:SetDesaturated(not a[dc.cle])
-        btn.img:SetAlpha(a[dc.cle] and 1 or 0.7)
+        btn.img:SetDesaturated(false)
+        btn.img:SetAlpha(a[dc.cle] and 1 or 0.5) -- pas encore bâti : pâle, mais en couleur
         btn.lbl:SetText(a[dc.cle] and "|cff1f5210" .. L("Posé") .. "|r"
             or (MHH_PeutPayer(dc.cout) and "|cff6a3a0a" .. L("Bâtir") .. "|r" or "|cff8a7a64" .. L("Bâtir") .. "|r"))
     end
@@ -290,7 +292,7 @@ local function Creer()
     end)
     -- pensionnaires
     U.Aplat(W, 12, -88, 436, 1, 0.34, 0.20, 0.09, 1, "ARTWORK")
-    U.Bouton(W, 364, -90, 84, 17, L("Trophées"), function() if MHH_OuvrirTrophees then MHH_OuvrirTrophees() end end)
+    U.Bouton(W, 358, -270, 86, 20, L("Trophées"), function() if MHH_OuvrirTrophees then MHH_OuvrirTrophees() end end)
     W.reserve = U.Txt(W, 9.5, U.BRUN, 18, -93)
     W.vide = U.Txt(W, 11, U.BRUN, 230, -160, 360, "CENTER")
     W.vide:SetText(L("Aucun pensionnaire pour l'instant : capture un spécimen à la chasse."))
@@ -335,9 +337,9 @@ local function Creer()
         l.expe:SetScript("OnLeave", function() GameTooltip:Hide() end)
         W.lignes[i] = l
     end
-    U.Bouton(W, 180, -270, 24, 18, "<", function() page = page - 1 Rafraichir() end)
+    W.avant = U.Bouton(W, 180, -270, 24, 18, "<", function() page = page - 1 Rafraichir() end)
     W.page = U.Txt(W, 10, U.ENCRE, 230, -279, nil, "CENTER")
-    U.Bouton(W, 256, -270, 24, 18, ">", function() page = page + 1 Rafraichir() end)
+    W.apres = U.Bouton(W, 256, -270, 24, 18, ">", function() page = page + 1 Rafraichir() end)
     -- aménagement
     U.Aplat(W, 12, -295, 436, 22, 0.34, 0.20, 0.09, 1, "ARTWORK")
     W.biome = U.Txt(W, 11.5, U.CREME, 230, -306, nil, "CENTER")
