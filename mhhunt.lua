@@ -8372,12 +8372,7 @@ MHH_RaffraichirMissions = function()
         elseif acceptee then ui.bande:SetColorTexture(0.55, 0.17, 0.10, 1)
         else ui.bande:SetColorTexture(0.11, 0.33, 0.29, 1) end
         ui.sceau:SetShown(faite and true or false)
-        if q.souple then
-            ui.img:SetTexCoord(0, 1, 0, 1)
-            ui.img:SetTexture("Interface\\AddOns\\MHHunt\\Textures\\UI\\vignette_traque.tga")
-        else
-            PortraitMission(ui.img, q.id)
-        end
+        PortraitMission(ui.img, q.id) -- Textures/Missions/<id>.tga
         end
     end
     -- Rumeur de guilde : révélée au tirage du jour, « EN COURS » une fois
