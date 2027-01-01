@@ -19,7 +19,8 @@ Addon pour **WoW Forever** : les monstres rares et rares élites deviennent de v
 **Au camp**
 - La ménagerie : les bêtes capturées vivent dans des enclos en 3D (savane, marais, montagne, volcan)
 - Le tableau des couronnes et le refuge (expéditions, festins, aménagement des enclos)
-- Contrats, missions, succès, cuisine et rang de chasseur
+- La salle des trophées : un objet par boss vaincu, et les souvenirs de missions
+- Trois missions au choix chaque jour, contrats, succès, cuisine et rang de chasseur
 
 **Entre chasseurs**
 - Une carte de chasseur à envoyer à un joueur, au groupe ou à la guilde
@@ -43,6 +44,7 @@ Après une mise à jour qui change des images, quitter complètement le jeu (un 
 | `/hunt aide` | toutes les commandes du carnet |
 | `/mhforge` | la forge du camp |
 | `/mhrefuge` | le refuge |
+| `/mhtrophees` | la salle des trophées |
 | `/mhcarte` | ta carte de chasseur (`/mhcarte Nom` pour l'envoyer) |
 | `/sos` | lancer une fusée SOS |
 | `/mhcarton on` / `off` | carton d'apparition |

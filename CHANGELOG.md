@@ -1,6 +1,6 @@
 # MHHunt 0.13.0 — « La salle des trophées »
 
-- Salle des trophées (`/mhtrophees`, page Boss ou refuge) : une plaque par boss vaincu, donjon par donjon, avec un objet pris sur lui pour les Mortemines, Ombrecroc et le Monastère écarlate ; plaque dorée s'il est tombé sans aucune mort
+- Salle des trophées (`/mhtrophees`, page Boss ou refuge) : une plaque par boss vaincu, donjon par donjon, avec un objet pris sur lui pour les Mortemines, le Donjon d'Ombrecroc et le Monastère écarlate (un crâne gravé pour les autres) ; cerclée de laiton s'il est tombé sans aucune mort
 - La salle vit : flammes et braises dans l'âtre, lanternes qui vacillent, yeux de Thalnos, cristal d'Arugal, reflets sur les lames
 - Les récompenses de missions s'exposent sur l'étagère ; un clic les montre en grand, avec leur histoire
 - Missions refaites : trois au choix chaque jour, selon ton niveau et ta faction, sans ordre imposé. Aux dossiers du camp s'ajoutent sept missions souples (une région, contre la montre, sans une égratignure…). Tes missions accomplies sont gardées
@@ -8,6 +8,7 @@
 - Les fiches de mission se lisent d'un coup d'œil : objectif, indice, récompense, puis la citation
 - La vitrine de la page Guilde s'appelle « Derniers succès », et les morceaux prélevés sur les bêtes des « pièces », pour ne plus confondre avec les trophées
 - En-têtes de la page Boss : Gnomeregan, et un nouveau Donjon d'Ombrecroc
+- Carte de chasseur : la barre du bas passe en boutons de bois
 - Aménagements des enclos repeints : feu, rochers, ossuaire, bannière, mare et totem
 - Nouveau papier, plus net, dans les fenêtres du camp, les avis, les contrats, les missions et les options ; gravure du campement au refuge
 
