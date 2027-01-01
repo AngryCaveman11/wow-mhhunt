@@ -1,6 +1,6 @@
 # MHHunt 0.13.0 — « La salle des trophées »
 
-- Salle des trophées (`/mhtrophees`, page Boss ou refuge) : une plaque par boss vaincu, donjon par donjon, avec un objet pris sur lui pour les Mortemines, le Donjon d'Ombrecroc et le Monastère écarlate (un crâne gravé pour les autres) ; cerclée de laiton s'il est tombé sans aucune mort
+- Salle des trophées (`/mhtrophees`, page Boss ou refuge) : une plaque par boss vaincu, donjon par donjon, avec un objet pris sur lui dans sept donjons : Ragefeu, Mortemines, Cavernes des lamentations, Ombrecroc, Prison, Brassenoire et Monastère écarlate (un crâne gravé ailleurs) ; cerclée de laiton s'il est tombé sans aucune mort
 - La salle vit : flammes et braises dans l'âtre, lanternes qui vacillent, yeux de Thalnos, cristal d'Arugal, reflets sur les lames
 - Les récompenses de missions s'exposent sur l'étagère ; un clic les montre en grand, avec leur histoire
 - Missions refaites : trois au choix chaque jour, selon ton niveau et ta faction, sans ordre imposé. Aux dossiers du camp s'ajoutent sept missions souples (une région, contre la montre, sans une égratignure…). Tes missions accomplies sont gardées

@@ -49,6 +49,32 @@ local MARQUES = {
     [3975] = "herod", ["Herod"] = "herod", ["Hérode"] = "herod",
     [3976] = "mograine", ["Scarlet Commander Mograine"] = "mograine", ["Commandant écarlate Mograine"] = "mograine",
     [3977] = "mograine", ["High Inquisitor Whitemane"] = "mograine", ["Grand Inquisiteur Blanchetête"] = "mograine",
+    -- Gouffre de Ragefeu
+    [11517] = "lorgnesilex", ["Oggleflint"] = "lorgnesilex", ["Lorgnesilex"] = "lorgnesilex",
+    [11520] = "taragaman", ["Taragaman the Hungerer"] = "taragaman", ["Taragaman l'Affameur"] = "taragaman",
+    [11518] = "jergosh", ["Jergosh the Invoker"] = "jergosh", ["Jergosh l'Invocateur"] = "jergosh",
+    [11519] = "bazzalan", ["Bazzalan"] = "bazzalan",
+    -- Cavernes des lamentations
+    [3671] = "anacondra", ["Lady Anacondra"] = "anacondra", ["Dame Anacondra"] = "anacondra",
+    [3669] = "cobrahn", ["Lord Cobrahn"] = "cobrahn", ["Seigneur Cobrahn"] = "cobrahn",
+    [3670] = "pythas", ["Lord Pythas"] = "pythas", ["Seigneur Pythas"] = "pythas",
+    [3673] = "serpentis", ["Lord Serpentis"] = "serpentis", ["Seigneur Serpentis"] = "serpentis",
+    [5775] = "verdan", ["Verdan the Everliving"] = "verdan", ["Verdan l'Immortel"] = "verdan",
+    [3654] = "mutanus", ["Mutanus the Devourer"] = "mutanus", ["Mutanus le Dévoreur"] = "mutanus",
+    -- La Prison
+    [1696] = "targorr", ["Targorr the Dread"] = "targorr", ["Targorr le Terrifiant"] = "targorr",
+    [1666] = "kam", ["Kam Deepfury"] = "kam",
+    [1717] = "hamhock", ["Hamhock"] = "hamhock",
+    [1716] = "thredd", ["Bazil Thredd"] = "thredd",
+    [1663] = "dextren", ["Dextren Ward"] = "dextren",
+    [1720] = "bruegal", ["Bruegal Ironknuckle"] = "bruegal", ["Bruegal Poing-de-Fer"] = "bruegal",
+    -- Profondeurs de Brassenoire
+    [4887] = "ghamoora", ["Ghamoo-ra"] = "ghamoora", ["Ghamoo-Ra"] = "ghamoora",
+    [4831] = "sarevess", ["Lady Sarevess"] = "sarevess", ["Dame Sarevess"] = "sarevess",
+    [6243] = "gelihast", ["Gelihast"] = "gelihast",
+    [12902] = "lorgus", ["Lorgus Jett"] = "lorgus",
+    [4832] = "kelris", ["Twilight Lord Kelris"] = "kelris", ["Seigneur du crépuscule Kelris"] = "kelris",
+    [4829] = "akumai", ["Aku'mai"] = "akumai",
 }
 
 local exemple
@@ -122,10 +148,26 @@ local EFFETS = {
     tranchegriffe = { eclats = { { 9, -3 } } },
     argelaine = { eclats = { { -10, -19 } } },
     printeval = { eclats = { { -0.5, -13 } } },
+    lorgnesilex = { lueur = { 0.15, 0.95, 1.3 }, grains = { { 3, -10 }, { -1, -5 } }, teinte = { 1, 0.50, 0.14 } },
+    taragaman = { lueur = { 0.15, 0.85, 1.8 }, grains = { { -11, 7 }, { 11, 7 } }, teinte = { 1, 0.55, 0.18 } },
+    bazzalan = { lueur = { 0.15, 0.95, 1.2 }, eclats = { { 19, -23 } } },
+    serpentis = { lueur = { 0.20, 0.85, 1.0 }, grains = { { -1, -22 }, { 1, -19 } }, teinte = { 0.35, 1, 0.45 } },
+    verdan = { lueur = { 0.05, 0.50, 0.8 }, grains = { { 2, -12 }, { 8, -22 } }, teinte = { 0.40, 1, 0.50 } },
+    mutanus = { eclats = { { 19, -21 } } },
+    kam = { eclats = { { -18, 18 } } },
+    targorr = { eclats = { { -7, -14 } } },
+    thredd = { eclats = { { -5.5, -20 } } },
+    bruegal = { eclats = { { 6, -2 } } },
+    sarevess = { eclats = { { 19, -23 }, { 22, -17 } } },
+    lorgus = { lueur = { 0.10, 0.90, 2.0 } },
+    kelris = { lueur = { 0.05, 0.60, 0.5 } },
+    akumai = { lueur = { 0.05, 0.55, 0.7 }, eclats = { { -4, -2 } } },
 }
 -- Taille à l'écran : une arme de guerre déborde de l'écusson, un crâne non
 local TAILLES = { mograine = 102, herod = 102, vancleef = 102, arugal = 92, tranchegriffe = 92, rhahkzor = 84,
-    thalnos = 66, argelaine = 68, doan = 68, vishas = 68 }
+    thalnos = 66, argelaine = 68, doan = 68, vishas = 68,
+    bazzalan = 88, taragaman = 74, serpentis = 86, mutanus = 86, kam = 80, hamhock = 100, thredd = 68,
+    targorr = 84, sarevess = 104, gelihast = 98, ghamoora = 90, lorgus = 70, akumai = 72 }
 local W, page = nil, 1
 local Rafraichir
 
@@ -511,7 +553,29 @@ function MHH_OuvrirTrophees(test)
             B("Loksey", "Monastère écarlate", 3, 104, 0, 14, 3974),
             B("Doan", "Monastère écarlate", 1, 111, 1, 15, 6487),
             B("Herod", "Monastère écarlate", 2, 118, 0, 16, 3975),
-            B("Mograine", "Monastère écarlate", 3, 125, 1, 17, 3976) }
+            B("Mograine", "Monastère écarlate", 3, 125, 1, 17, 3976),
+            B("Lorgnesilex", "Gouffre de Ragefeu", 1, 130, 0, 18, 11517),
+            B("Taragaman l'Affameur", "Gouffre de Ragefeu", 2, 135, 1, 19, 11520),
+            B("Jergosh l'Invocateur", "Gouffre de Ragefeu", 3, 140, 0, 20, 11518),
+            B("Bazzalan", "Gouffre de Ragefeu", 1, 145, 1, 21, 11519),
+            B("Dame Anacondra", "Cavernes des lamentations", 2, 150, 0, 22, 3671),
+            B("Seigneur Cobrahn", "Cavernes des lamentations", 3, 155, 1, 23, 3669),
+            B("Seigneur Pythas", "Cavernes des lamentations", 1, 160, 0, 24, 3670),
+            B("Seigneur Serpentis", "Cavernes des lamentations", 2, 165, 1, 25, 3673),
+            B("Verdan l'Immortel", "Cavernes des lamentations", 3, 170, 0, 26, 5775),
+            B("Mutanus le Dévoreur", "Cavernes des lamentations", 1, 175, 1, 27, 3654),
+            B("Targorr le Terrifiant", "La Prison", 2, 180, 0, 28, 1696),
+            B("Kam Deepfury", "La Prison", 3, 185, 1, 29, 1666),
+            B("Hamhock", "La Prison", 1, 190, 0, 30, 1717),
+            B("Bazil Thredd", "La Prison", 2, 195, 1, 31, 1716),
+            B("Dextren Ward", "La Prison", 3, 200, 0, 32, 1663),
+            B("Bruegal Poing-de-Fer", "La Prison", 1, 205, 1, 33, 1720),
+            B("Ghamoo-Ra", "Profondeurs de Brassenoire", 2, 210, 0, 34, 4887),
+            B("Dame Sarevess", "Profondeurs de Brassenoire", 3, 215, 1, 35, 4831),
+            B("Gelihast", "Profondeurs de Brassenoire", 1, 220, 0, 36, 6243),
+            B("Lorgus Jett", "Profondeurs de Brassenoire", 2, 225, 1, 37, 12902),
+            B("Seigneur du crépuscule Kelris", "Profondeurs de Brassenoire", 3, 230, 0, 38, 4832),
+            B("Aku'mai", "Profondeurs de Brassenoire", 1, 235, 1, 39, 4829) }
     end
     if not W then Creer() end
     if W.vue then W.vue:Hide() end
