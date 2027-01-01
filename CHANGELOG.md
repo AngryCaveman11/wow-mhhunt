@@ -7,7 +7,7 @@
 - Quatre succès de boss
 - Les fiches de mission se lisent d'un coup d'œil : objectif, indice, récompense, puis la citation
 - La vitrine de la page Guilde s'appelle « Derniers succès », et les morceaux prélevés sur les bêtes des « pièces », pour ne plus confondre avec les trophées
-- En-têtes illustrés de la page Boss pour les 29 donjons, de Ragefeu à la terrasse du Façonneur, et un nouveau Donjon d'Ombrecroc
+- En-têtes illustrés de la page Boss pour les 29 donjons, de Ragefeu à la terrasse du Façonneur, et pour les raids (Hyjal, Profondeurs des Saisons, Onyxia et la suite), et un nouveau Donjon d'Ombrecroc
 - Carte de chasseur : la barre du bas passe en boutons de bois
 - Aménagements des enclos repeints : feu, rochers, ossuaire, bannière, mare et totem
 - Nouveau papier, plus net, dans les fenêtres du camp, les avis, les contrats, les missions et les options ; gravure du campement au refuge

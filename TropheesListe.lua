@@ -330,3 +330,16 @@ MHH_TROPHEES_TAILLES = {
     tortheldrin = 62, kromcrush = 66, alzzin = 94, tendris = 90, kirtonos = 68, polkelt = 70,
     malicia = 72, gandling = 70, eranikus = 72,
 }
+
+-- Bandeaux des raids (page Boss) : image, boss de l'aperçu, numéros d'instance, noms du lieu.
+MHH_BANDEAUX_RAIDS = {
+    { "saisons", "Sonya Darkhallow", {}, "Les profondeurs des Saisons", "The Barrow Deeps" },
+    { "hyjal", "Bandalar", {}, "Sommet d'Hyjal", "Hyjal Summit", "Le sommet d'Hyjal" },
+    { "onyxia", "Onyxia", { 249 }, "Repaire d'Onyxia", "Onyxia's Lair" },
+    { "coeur_magma", "Ragnaros", { 409 }, "Cœur du Magma", "Coeur du Magma", "Molten Core" },
+    { "aile_noire", "Nefarian", { 469 }, "Repaire de l'Aile noire", "Blackwing Lair" },
+    { "zulgurub", "Hakkar", { 309 }, "Zul'Gurub" },
+    { "ahnqiraj", "Ossirian l'Intouché", { 509, 531 }, "Ruines d'Ahn'Qiraj", "Ruins of Ahn'Qiraj",
+        "Le temple d'Ahn'Qiraj", "Temple of Ahn'Qiraj", "Ahn'Qiraj" },
+    { "naxxramas", "Kel'Thuzad", { 533 }, "Naxxramas" },
+}

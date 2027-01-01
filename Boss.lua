@@ -114,6 +114,10 @@ local function ImageLieu(nom, carte)
                 if l.aussi then IMAGES[CleLieu(l.aussi)] = l.bandeau end
             end
         end
+        for _, r in ipairs(MHH_BANDEAUX_RAIDS or {}) do
+            for _, id in ipairs(r[3]) do IMAGES[id] = r[1] end
+            for i = 4, #r do IMAGES[CleLieu(r[i])] = r[1] end
+        end
     end
     return IMAGES[CleLieu(nom)] or IMAGES[carte or 0]
 end
@@ -452,6 +456,11 @@ function MHH_BossApercu()
         if l.bandeau and l[1] and not DejaLa(apercu.boss, l.lieu) then
             apercu.boss[(100 + i) .. ":1"] = B(l[1][3], l.lieu, l.carte, 1, 60 + i, 0)
         end
+    end
+    for i, r in ipairs(MHH_BANDEAUX_RAIDS or {}) do
+        local b = B(r[2], r[4], r[3][1], 1, 240 + i, 1)
+        b.raid = true
+        apercu.boss[(200 + i) .. ":1"] = b
     end
     carnet:Show()
     AfficherOnglet("boss")
