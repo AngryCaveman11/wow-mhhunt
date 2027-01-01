@@ -17,7 +17,8 @@ if MH_TEXTES and MH_TEXTES.en then
         ["Victoires sans aucune mort"] = "Deathless kills",
         ["Plaque dorée : vaincu sans aucune mort"] = "Golden plaque: defeated without a single death",
         ["Souvenir de mission, à gagner"] = "Quest keepsake, yet to be earned",
-        ["Obtenu le "] = "Earned on ",
+        ["Obtenu le "] = "Earned on ", ["Clic : voir en grand"] = "Click to enlarge",
+        ["SOUVENIR"] = "KEEPSAKE", ["OBTENU LE"] = "EARNED ON", ["À GAGNER EN CHASSANT"] = "HUNT TO EARN IT",
     }) do
         MH_TEXTES.en[fr] = MH_TEXTES.en[fr] or en
     end
@@ -128,6 +129,78 @@ local TAILLES = { mograine = 102, herod = 102, vancleef = 102, arugal = 92, tran
 local W, page = nil, 1
 local Rafraichir
 
+-- ================= UN SOUVENIR EN GRAND =================
+local function Voir(q, obtenu)
+    local v = W.vue
+    if not v then
+        v = CreateFrame("Button", nil, W) -- le voile : un clic à côté referme
+        v:SetPoint("TOPLEFT", W, "TOPLEFT", 6, -36)
+        v:SetSize(640, 400)
+        v:SetFrameLevel(W:GetFrameLevel() + 14)
+        U.Aplat(v, 0, 0, 640, 400, 0.03, 0.015, 0.005, 0.66, "BACKGROUND")
+        v:SetScript("OnClick", function() v:Hide() end)
+        local c = CreateFrame("Button", nil, v)
+        c:SetPoint("CENTER")
+        c:SetSize(380, 232)
+        c:SetScript("OnClick", function() v:Hide() end)
+        v.papier = U.Image(c, 0, 0, 380, 232, T .. "UI\\carte_avis.tga", "BACKGROUND", 1)
+        U.Image(c, 24, -24, 124, 124, T .. "Vignettes\\parchemin.tga", "ARTWORK", 1)
+        v.img = U.Image(c, 28, -28, 116, 116, T .. "Vignettes\\parchemin.tga", "ARTWORK", 2)
+        U.Image(c, 12, -12, 148, 148, T .. "UI\\avis_cadre.tga", "ARTWORK", 3)
+        local function Encre(taille, r, g, b, x, largeur)
+            local fs = U.Txt(c, taille, { r, g, b }, x, -20, largeur)
+            fs:SetShadowOffset(0, 0)
+            fs:SetJustifyH("LEFT")
+            return fs
+        end
+        v.titre = Encre(16, 0.50, 0.08, 0.03, 172, 184)
+        v.pnj = Encre(11, 0.42, 0.29, 0.14, 172, 184)
+        v.nomA = Encre(9.5, 0.45, 0.29, 0.11, 172, 184)
+        v.valA = Encre(12, 0.11, 0.06, 0.02, 172, 184)
+        v.nomB = Encre(9.5, 0.45, 0.29, 0.11, 172, 184)
+        v.valB = Encre(12, 0.11, 0.29, 0.07, 172, 184)
+        v.mots = Encre(11.5, 0.42, 0.29, 0.14, 30, 322)
+        v.trait = U.Aplat(c, 24, -168, 332, 1, 0.60, 0.42, 0.17, 0.75, "ARTWORK", 1)
+        v.carte = c
+        W.vue = v
+    end
+    v.img:SetTexture(T .. "Missions\\" .. q.id .. ".tga")
+    pcall(v.img.SetDesaturated, v.img, not obtenu)
+    v.img:SetAlpha(obtenu and 1 or 0.45)
+    local y = -24
+    local function Ligne(fs, txt, apres)
+        fs:SetText(txt)
+        fs:ClearAllPoints()
+        fs:SetPoint("TOPLEFT", v.carte, "TOPLEFT", 172, y)
+        y = y - math.ceil(fs:GetStringHeight() or 12) - apres
+    end
+    Ligne(v.titre, q.titre, 3)
+    Ligne(v.pnj, q.pnj or L("Le camp Nesingwary"), 9)
+    if obtenu then
+        Ligne(v.nomA, L("SOUVENIR"), 2)
+        Ligne(v.valA, q.recompense or q.titre, 8)
+        Ligne(v.nomB, L("OBTENU LE"), 2)
+        Ligne(v.valB, tostring(obtenu), 0)
+    else
+        local cible = (MHH_NOM_AFFICHAGE and MHH_NOM_AFFICHAGE[q.cible]) or q.cible or "?"
+        Ligne(v.nomA, L("À GAGNER EN CHASSANT"), 2)
+        Ligne(v.valA, cible .. (q.zone and ("\n" .. q.zone) or ""), 8)
+        Ligne(v.nomB, L("SOUVENIR"), 2)
+        Ligne(v.valB, q.recompense or "", 0)
+    end
+    -- la citation suit la plus longue des deux colonnes
+    local bas = math.min(-168, y - 8)
+    v.trait:ClearAllPoints()
+    v.trait:SetPoint("TOPLEFT", v.carte, "TOPLEFT", 24, bas)
+    v.mots:SetText("« " .. (q.citation or "") .. " »")
+    v.mots:ClearAllPoints()
+    v.mots:SetPoint("TOPLEFT", v.carte, "TOPLEFT", 30, bas - 10)
+    local h = -bas + 10 + math.ceil(v.mots:GetStringHeight() or 30) + 22
+    v.carte:SetHeight(h)
+    v.papier:SetHeight(h)
+    v:Show()
+end
+
 local function Creer()
     W = U.Fenetre("MHH_Trophees", 652, 446, L("SALLE DES TROPHÉES"), { 0.34, 0.20, 0.09 })
     U.Aplat(W, 5, -35, 642, 402, 0.78, 0.62, 0.30, 1, "BACKGROUND", 1)
@@ -159,9 +232,17 @@ local function Creer()
     lueurFeu:SetBlendMode("ADD")
     lampes[1]:SetBlendMode("ADD")
     lampes[2]:SetBlendMode("ADD")
+    local meches = {}
+    for i = 1, 2 do
+        local m = S:CreateTexture(nil, "BORDER", nil, 3)
+        m:SetTexture(T .. "Carte\\halo.tga")
+        m:SetBlendMode("ADD")
+        m:SetVertexColor(1, 0.80, 0.42)
+        meches[i] = m
+    end
     -- braises : naissent dans le foyer, meurent sous la voûte
     local braises = {}
-    for i = 1, 9 do
+    for i = 1, 16 do
         local b = S:CreateTexture(nil, "BORDER", nil, 3)
         b:SetTexture(T .. "Carte\\halo.tga")
         b:SetBlendMode("ADD")
@@ -180,7 +261,7 @@ local function Creer()
     S:SetScript("OnUpdate", function(_, dt)
         dt = math.min(dt or 0, 0.1)
         age = age + dt
-        local p = age * 14
+        local p = age * 17
         local n = math.floor(p) % 32
         if n ~= derniere then
             derniere = n
@@ -188,17 +269,23 @@ local function Creer()
             Image(flammeB, (n + 1) % 32)
         end
         flammeB:SetAlpha(p - math.floor(p))
-        lueurFeu:SetAlpha(0.10 + 0.20 * Bruit(age * 2.3, 11) + 0.13 * Bruit(age * 6.1, 57))
+        lueurFeu:SetAlpha(0.14 + 0.50 * Bruit(age * 2.6, 11) + 0.28 * Bruit(age * 7.3, 57))
         for i, l in ipairs(lampes) do
-            l:SetAlpha(0.16 + 0.10 * Bruit(age * 0.9, i * 31) + 0.05 * Bruit(age * 3.7, i * 83))
+            local k = 0.65 * Bruit(age * 1.7, i * 31) + 0.35 * Bruit(age * 5.3, i * 83)
+            l:SetAlpha(0.08 + 0.74 * k)
+            -- la flamme derrière le verre : elle s'étire, se tasse et penche
+            local m = meches[i]
+            m:SetSize(13 + 5 * k, 19 + 15 * k)
+            m:SetPoint("CENTER", S, "TOPLEFT", (i == 1 and 139 or 542) + 2.4 * (Bruit(age * 2.9, i * 47) - 0.5), -(149 - 3 * k))
+            m:SetAlpha(0.30 + 0.65 * k)
         end
         for i, b in ipairs(braises) do
             b.age = b.age + dt
             if b.age >= b.vie then
                 if b.vie > 0 or b.age >= 0 then
                     b.age, b.vie = b.vie > 0 and -math.random() * 1.6 or 0, 0.9 + math.random() * 0.9
-                    b.x, b.y, b.haut = 10 + math.random() * 42, 308 - math.random() * 14, 34 + math.random() * 24
-                    b.pas, b.taille = math.random() * 6, 2.6 + math.random() * 1.8
+                    b.x, b.y, b.haut = 10 + math.random() * 42, 308 - math.random() * 14, 38 + math.random() * 20
+                    b.pas, b.taille = math.random() * 6, 3.2 + math.random() * 2.6
                 end
             end
             if b.age > 0 and b.vie > 0 and b.x then
@@ -329,7 +416,11 @@ local function Creer()
         f:SetSize(24, 24)
         f:SetPoint("BOTTOM", S, "TOPLEFT", 334 + (i - (n + 1) / 2) * 42, -284)
         f:EnableMouse(true)
-        U.Aplat(f, 3, -2, 24, 22, 0.06, 0.03, 0.01, 0.45, "BACKGROUND") -- ombre sur le mur
+        f.ombre = U.Image(f, -7, 6, 42, 42, T .. "Trophees\\ombre_vignette.tga", "BACKGROUND")
+        local survol = f:CreateTexture(nil, "HIGHLIGHT")
+        survol:SetAllPoints()
+        survol:SetColorTexture(1, 0.85, 0.5, 0.16)
+        f:SetScript("OnMouseUp", function(self) Voir(q, self.date) end)
         f.bord = U.Aplat(f, 0, 0, 24, 24, 0.45, 0.29, 0.14, 1, "ARTWORK", 0)
         f.papier = U.Image(f, 1, -1, 22, 22, T .. "Vignettes\\parchemin.tga", "ARTWORK", 1)
         f.img = U.Image(f, 2, -2, 20, 20, T .. "Missions\\" .. q.id .. ".tga", "ARTWORK", 2)
@@ -343,6 +434,7 @@ local function Creer()
                 GameTooltip:SetText(q.titre, 0.7, 0.7, 0.7)
                 GameTooltip:AddLine(L("Souvenir de mission, à gagner"), 0.8, 0.7, 0.5)
             end
+            GameTooltip:AddLine(L("Clic : voir en grand"), 0.6, 0.55, 0.45)
             GameTooltip:Show()
         end)
         f:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -392,11 +484,10 @@ Rafraichir = function()
     for i, s in ipairs(W.souvenirs) do
         local fait = faites[s.id] or (exemple and i <= 3 and "31/12/26") or nil
         s.f.date = fait
-        s.f:SetAlpha(fait and 1 or 0.35)
-        pcall(function()
-            s.f.img:SetDesaturated(not fait)
-            s.f.papier:SetDesaturated(not fait)
-        end)
+        -- pas encore gagné : sa marque au fer sur la planche, rien d'autre
+        for _, t in ipairs({ s.f.ombre, s.f.bord, s.f.papier }) do t:SetShown(fait ~= nil) end
+        pcall(s.f.img.SetDesaturated, s.f.img, not fait)
+        if fait then s.f.img:SetVertexColor(1, 1, 1, 1) else s.f.img:SetVertexColor(0.16, 0.10, 0.07, 0.60) end
     end
 end
 
@@ -423,6 +514,7 @@ function MHH_OuvrirTrophees(test)
             B("Mograine", "Monastère écarlate", 3, 125, 1, 17, 3976) }
     end
     if not W then Creer() end
+    if W.vue then W.vue:Hide() end
     page = 1
     Rafraichir()
     W:Show()
