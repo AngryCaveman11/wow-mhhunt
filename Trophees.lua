@@ -6,7 +6,7 @@ local U = MHH_UI
 if not U then return end
 local L = MHH_L or function(s) return s end
 local T = "Interface\\AddOns\\MHHunt\\Textures\\"
-local OR, BRONZE = { 0.91, 0.71, 0.33 }, { 0.59, 0.41, 0.24 }
+local OR = { 0.91, 0.71, 0.33 }
 
 if MH_TEXTES and MH_TEXTES.en then
     for fr, en in pairs({
@@ -142,12 +142,12 @@ local function Creer()
         d:SetFrameLevel(f:GetFrameLevel() + 3)
         f.devant = d
         f.anneau = d:CreateTexture(nil, "ARTWORK")
-        f.anneau:SetTexture(T .. "Couronnes\\anneau.tga")
         f.anneau:SetSize(92, 92)
         f.anneau:SetPoint("CENTER")
         f.marque = d:CreateTexture(nil, "OVERLAY", nil, 0) -- devant l'anneau
-        f.liseret = U.Aplat(d, -5, -69, 94, 14, 0.78, 0.62, 0.30, 1, "OVERLAY", 1)
-        U.Aplat(d, -4, -70, 92, 12, 0.13, 0.07, 0.03, 1, "OVERLAY", 2)
+        f.liseret = d:CreateTexture(nil, "OVERLAY", nil, 2) -- étiquette de métal
+        f.liseret:SetSize(100, 17)
+        f.liseret:SetPoint("CENTER", f, "TOPLEFT", 42, -77)
         f.nom = U.Txt(d, 8.5, U.CREME, 42, -76, 90, "CENTER")
         pcall(function() f.nom:SetDrawLayer("OVERLAY", 3) f.nom:SetWordWrap(false) end)
         f:SetScript("OnEnter", function(self)
@@ -214,9 +214,9 @@ Rafraichir = function()
         f.devant:SetShown(e ~= nil)
         f.marque:SetShown(e ~= nil)
         if e then
-            local c = e.parfaits > 0 and OR or BRONZE
-            f.anneau:SetVertexColor(c[1], c[2], c[3], 1)
-            f.liseret:SetColorTexture(c[1], c[2], c[3], 1)
+            local metal = e.parfaits > 0 and "or" or "fer"
+            f.anneau:SetTexture(T .. "Trophees\\cercle_" .. metal .. ".tga")
+            f.liseret:SetTexture(T .. "Trophees\\etiquette_" .. metal .. ".tga")
             f.nom:SetText(e.nom)
             local objet = MARQUES[e.npc or 0] or MARQUES[e.nom]
             f.marque:SetTexture(T .. "Trophees\\" .. (objet or "marque") .. ".tga")
