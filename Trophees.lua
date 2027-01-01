@@ -122,6 +122,9 @@ local EFFETS = {
     argelaine = { eclats = { { -10, -19 } } },
     printeval = { eclats = { { -0.5, -13 } } },
 }
+-- Taille à l'écran : une arme de guerre déborde de l'écusson, un crâne non
+local TAILLES = { mograine = 102, herod = 102, vancleef = 102, arugal = 92, tranchegriffe = 92, rhahkzor = 84,
+    thalnos = 66, argelaine = 68, doan = 68, vishas = 68 }
 local W, page = nil, 1
 local Rafraichir
 
@@ -215,6 +218,7 @@ local function Creer()
     local function Animer(f, rang)
         local e = f.effet
         if not e then return end
+        local z = f.echelle or 1
         if e.lueur then
             local a, b, v = e.lueur[1], e.lueur[2], e.lueur[3]
             f.lueur:SetAlpha(a + (b - a) * (0.75 * Bruit(age * v, rang * 17) + 0.25 * Bruit(age * v * 4, rang * 29)))
@@ -226,7 +230,7 @@ local function Creer()
                 local k = (age * (e.vapeur and 0.22 or 0.38) + i * 0.27) % 1
                 local x = s[1] + math.sin(k * 5 + i * 2) * (e.vapeur and 3 or 1.8)
                 g:ClearAllPoints()
-                g:SetPoint("CENTER", f, "CENTER", x, -s[2] + k * (e.vapeur and 17 or 15))
+                g:SetPoint("CENTER", f, "CENTER", x * z, -s[2] * z + k * (e.vapeur and 17 or 15))
                 if e.vapeur then
                     g:SetSize(7 + 11 * k, 7 + 11 * k)
                     g:SetVertexColor(0.86, 0.82, 0.76, 0.26 * math.sin(k * math.pi))
@@ -243,7 +247,7 @@ local function Creer()
                 local s = e.eclats[math.floor(p) % #e.eclats + 1]
                 local force = math.sin(k * math.pi)
                 f.eclat:ClearAllPoints()
-                f.eclat:SetPoint("CENTER", f, "CENTER", s[1], -s[2])
+                f.eclat:SetPoint("CENTER", f, "CENTER", s[1] * z, -s[2] * z)
                 f.eclat:SetSize(8 + 14 * force, 8 + 14 * force)
                 f.eclat:SetAlpha(0.9 * force)
             else
@@ -376,7 +380,10 @@ Rafraichir = function()
                 g:SetBlendMode(effet and effet.vapeur and "BLEND" or "ADD")
             end
             f.eclat:SetShown(effet ~= nil and effet.eclats ~= nil)
-            f.marque:SetSize(objet and 78 or 58, objet and 78 or 58)
+            local taille = objet and (TAILLES[objet] or 78) or 58
+            f.marque:SetSize(taille, taille)
+            f.lueur:SetSize(taille, taille)
+            f.echelle = taille / 78
             f.marque:ClearAllPoints()
             f.marque:SetPoint("CENTER", f, "CENTER", 0, objet and 0 or 2)
         end
