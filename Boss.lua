@@ -106,6 +106,7 @@ local IMAGES = {
     ["Scarlet Monastery"] = "monastere_ecarlate",
     [33] = "ombrecroc", ["Donjon d'Ombrecroc"] = "ombrecroc", ["Donjon d’Ombrecroc"] = "ombrecroc",
     ["Shadowfang Keep"] = "ombrecroc",
+    [90] = "gnomeregan", ["Gnomeregan"] = "gnomeregan",
 }
 
 -- nom du lieu, vrai si raid, difficulté (numéro et nom), numéro de l'instance
@@ -429,6 +430,7 @@ function MHH_BossApercu()
         ["1:1"] = B("Rhahk'Zor", "Les Mortemines", 36, 3, 48, 0),
         ["2:1"] = B("Sneed", "Les Mortemines", 36, 2, 72, 1),
         ["3:1"] = B("Edwin VanCleef", "Les Mortemines", 36, 3, 134, 0, true),
+        ["6:1"] = B("Mekgénieur Thermojoncteur", "Gnomeregan", 90, 1, 112, 1),
         ["5:1"] = B("Archimage Arugal", "Donjon d'Ombrecroc", 33, 1, 98, 2),
         ["4:1"] = B("Herod", "Monastère écarlate", nil, 1, 55, 0),
     } }
