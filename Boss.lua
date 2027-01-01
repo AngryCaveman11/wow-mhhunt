@@ -97,17 +97,26 @@ local function Suivre(c)
     C_Timer.After(0.5, function() Suivre(c) end)
 end
 
--- lieux illustrés : numéro de l'instance ou nom -> Textures/Donjons/<image>.tga
-local IMAGES = {
-    [36] = "mortemines", ["Mortemines"] = "mortemines", ["Les Mortemines"] = "mortemines",
-    ["The Deadmines"] = "mortemines", ["Deadmines"] = "mortemines",
-    [189] = "monastere_ecarlate", ["Monastère écarlate"] = "monastere_ecarlate",
-    ["Le Monastère écarlate"] = "monastere_ecarlate", ["Monastère Écarlate"] = "monastere_ecarlate",
-    ["Scarlet Monastery"] = "monastere_ecarlate",
-    [33] = "ombrecroc", ["Donjon d'Ombrecroc"] = "ombrecroc", ["Donjon d’Ombrecroc"] = "ombrecroc",
-    ["Shadowfang Keep"] = "ombrecroc",
-    [90] = "gnomeregan", ["Gnomeregan"] = "gnomeregan",
-}
+-- lieux illustrés : nom ou numéro de l'instance -> Textures/Donjons/<image>.tga
+-- Les images sont dans TropheesListe.lua ; Gnomeregan n'a pas encore de trophées.
+local IMAGES
+local function CleLieu(nom) -- « La Prison », « Prison » et « The Stockade » se valent
+    return ((nom or ""):gsub("’", "'"):gsub("É", "é"):lower():gsub("^l[ea]s? ", ""):gsub("^the ", ""))
+end
+local function ImageLieu(nom, carte)
+    if not IMAGES then
+        IMAGES = { [90] = "gnomeregan", ["gnomeregan"] = "gnomeregan" }
+        for _, l in ipairs(MHH_TROPHEES or {}) do
+            if l.bandeau then
+                if l.carte then IMAGES[l.carte] = l.bandeau end
+                IMAGES[CleLieu(l.lieu)] = l.bandeau
+                if l.en then IMAGES[CleLieu(l.en)] = l.bandeau end
+                if l.aussi then IMAGES[CleLieu(l.aussi)] = l.bandeau end
+            end
+        end
+    end
+    return IMAGES[CleLieu(nom)] or IMAGES[carte or 0]
+end
 
 -- nom du lieu, vrai si raid, difficulté (numéro et nom), numéro de l'instance
 local function Lieu()
@@ -397,7 +406,7 @@ Rafraichir = function()
         if b.lieu ~= lieu then
             if lieu then y = y - 10 end
             lieu = b.lieu
-            local image = IMAGES[b.carte or 0] or IMAGES[lieu]
+            local image = ImageLieu(lieu, b.carte)
             local l = Poser(true, image)
             l.lieu:SetText(b.lieu)
             l.genre:SetText(L(b.raid and "RAID" or "DONJON"))
@@ -420,6 +429,10 @@ Rafraichir = function()
     vide2:SetText(#liste == 0 and L("Chaque boss de donjon ou de raid vaincu s'inscrira ici.") or "")
 end
 
+local function DejaLa(boss, lieu)
+    for _, b in pairs(boss) do if b.lieu == lieu then return true end end
+end
+
 -- /hunt test page boss : la page remplie d'un exemple, le temps de la regarder
 function MHH_BossApercu()
     local function B(nom, lieu, carte, kills, duree, morts, exploit)
@@ -434,6 +447,12 @@ function MHH_BossApercu()
         ["5:1"] = B("Archimage Arugal", "Donjon d'Ombrecroc", 33, 1, 98, 2),
         ["4:1"] = B("Herod", "Monastère écarlate", nil, 1, 55, 0),
     } }
+    -- les autres lieux illustrés, un boss chacun
+    for i, l in ipairs(MHH_TROPHEES or {}) do
+        if l.bandeau and l[1] and not DejaLa(apercu.boss, l.lieu) then
+            apercu.boss[(100 + i) .. ":1"] = B(l[1][3], l.lieu, l.carte, 1, 60 + i, 0)
+        end
+    end
     carnet:Show()
     AfficherOnglet("boss")
 end
