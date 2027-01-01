@@ -186,6 +186,11 @@ local function Fin(id, nom, victoire)
         MHH_TitreBoss(b.nom, table.concat(infos, "  ·  "), b.exploit)
     end
     if cfg.son ~= false and MHH_JingleVictoire then pcall(MHH_JingleVictoire) end
+    -- mission de boss en cours (Missions.lua)
+    if MHH_VerifierMissions then
+        local ok, err = pcall(MHH_VerifierMissions, b.nom, { boss = true, morts = b.morts, duree = b.duree })
+        if not ok and MHH_ErreurUneFois then MHH_ErreurUneFois("missionboss", err) end
+    end
     -- succès de boss
     if MHH_DebloquerSucces then
         local vus, n = {}, 0

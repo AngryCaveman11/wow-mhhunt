@@ -2187,7 +2187,7 @@ MHH_RARES_PAR_ID = {}
 -- Versionning : v1.0 = version de SORTIE. En attendant, on est en
 -- pré-version 0.x — incrémenter la décimale à chaque jalon (icônes
 -- de gibier, ménagerie, etc.) jusqu'à la sortie.
-local MHH_VERSION = "0.13.0"
+local MHH_VERSION = "0.14.0"
 
 MHH_NOM_AFFICHAGE = {}
 -- Une même bête sous tous ses noms (français, anglais, anciennes
@@ -2949,15 +2949,18 @@ MHH_MISSIONS = {
 
 -- Appelée à chaque prise validée : la mission ACCEPTÉE seule compte. Le
 -- tableau et les conditions sont dans Missions.lua.
-local function VerifierMissions(nom, ctx)
-    if not (DB.missionActive and MHH_AvancerMission) then return end
-    local q, enCours, compte = MHH_AvancerMission(nom, ctx)
+function MHH_VerifierMissions(nom, ctx)
+    if not (DB and DB.missionActive and MHH_AvancerMission) then return end
+    local q, enCours, compte, gains = MHH_AvancerMission(nom, ctx)
     if q then
-        DB.points = DB.points + (q.points or 0)
+        local points = gains and gains.points or q.points or 0
+        DB.points = DB.points + points
         DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r |cffa0ff50Mission accomplie :|r "
-            .. q.titre .. " ! (+" .. (q.points or 0) .. L(" points)"))
+            .. q.titre .. " ! (+" .. points .. L(" points)")
+            .. (gains and gains.defi and " |cffffc44c" .. L("Défi relevé !") .. "|r" or "")
+            .. (gains and gains.tableau and " |cffffc44c" .. L("Tableau vidé !") .. "|r" or ""))
         ToastSucces("Interface\\Icons\\" .. (q.icone or "INV_Misc_Note_01"),
-            L("Mission accomplie"), q.titre)
+            L("Mission accomplie"), q.titre .. (gains and gains.defi and "  ·  " .. L("Défi relevé !") or ""))
     elseif enCours then
         DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r |cffffc44c" .. enCours.titre .. "|r : " .. compte)
     end
@@ -3386,7 +3389,7 @@ FinChasseVictoire = function(nom)
     if (DB.chasses[nom].kills or 0) == 0 then DB.chasses[nom].nouveau = true end
     local info = DB.chasses[nom]
     info.kills = (info.kills or 0) + 1
-    info.derniereCouronne, info.derniereDuree = nil, nil
+    info.derniereCouronne, info.derniereDuree, info.recordBattu = nil, nil, nil
     info.vu = true
     -- Réconciliation Forever : mémorise l'id NPC de la bête tuée (extrait
     -- du GUID à la découverte) pour l'export /hunt export
@@ -3455,6 +3458,7 @@ FinChasseVictoire = function(nom)
     info.derniereDuree = duree
     if duree then
         if not info.recordMin or duree < info.recordMin then
+            info.recordBattu = info.recordMin and true or nil -- mission « La revanche »
             info.recordMin = duree
             if info.kills and info.kills > 1 then
                 MHH_Detail("|cffffd100[MH Hunt]|r Nouveau record : " .. math.floor(duree / 60) .. " min " .. (duree % 60) .. " s !",
@@ -3852,10 +3856,12 @@ FinChasseVictoire = function(nom)
         niveauJoueur = (UnitLevel and UnitLevel("player") or nil),
         heure = HeureJeu(),
         duree = info.derniereDuree,
+        inedit = info.kills == 1,
+        record = info.recordBattu,
         zone = GetZoneText(),
         zoneBete = MHH_CATALOGUE[nom],
     }
-    VerifierMissions(nom, ctxPrise)
+    MHH_VerifierMissions(nom, ctxPrise)
     VerifierMissionsCachees(nom, ctxPrise)
     local h, fm, tk = (DB.chasses["Humar le Seigneur hautain"] or DB.chasses["Humar le Fier"]),
         (DB.chasses["Flinkmähne"] or DB.chasses["Vif-Crinière"]
@@ -8138,7 +8144,6 @@ missionsTitre:SetPoint("CENTER", missionsFond, "TOP", 0, -17)
 missionsTitre:SetText(L("|cffffd100MISSIONS DE CHASSE|r"))
 local missionsSousTitre = missionsFond:CreateFontString(nil, "OVERLAY", "MHHFontHighlightSmall")
 missionsSousTitre:SetPoint("CENTER", missionsFond, "TOPLEFT", 264, -47)
-missionsSousTitre:SetText(L("Trois missions au tableau chaque jour, choisies pour ton niveau. Prends celle qui te tente."))
 -- Liste défilante : cartes agrandies, toutes les missions ne tiennent
 -- pas dans la vue — même patron que la page Succès
 local missionsScroll = CreateFrame("ScrollFrame", nil, missionsFond, "UIPanelScrollFrameTemplate")
@@ -8303,6 +8308,9 @@ end
 MHH_RaffraichirMissions = function()
     if not DB.missions then DB.missions = {} end
     local offres = MHH_TableauMissions and MHH_TableauMissions() or {}
+    missionsSousTitre:SetText(DB.tableau and DB.tableau.vide
+        and L("Tableau vidé : +50 points empochés. Reviens demain, chasseur.")
+        or L("Trois missions par jour, à ton niveau. Les trois accomplies : +50 points."))
     for i, ui in ipairs(cartesMission) do
         local o = offres[i]
         local q = o and MHH_MissionParId(o.id)
@@ -8346,7 +8354,8 @@ MHH_RaffraichirMissions = function()
                 meteoTxt = "\n|cff888888Le ciel ne se lit pas d'ici — guette-le sur place|r"
             end
         end
-        ui.corps.Remplir({ objectif = MHH_ObjectifMission(o), lieu = q.zone,
+        local defi, defiReussi = MHH_DefiMission(o)
+        ui.corps.Remplir({ objectif = MHH_ObjectifMission(o), lieu = q.zone, defi = defi, defiReussi = defiReussi,
             indice = Encre(((q.condition or "") .. meteoTxt):gsub("^\n", "")),
             points = q.points, cadeau = q.recompense or L("Prime du tableau"),
             citation = "« " .. q.citation .. " »" })

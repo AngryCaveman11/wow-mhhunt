@@ -1,3 +1,10 @@
+# MHHunt 0.14.0 — « Le tableau bien garni »
+
+- Un défi facultatif sur les missions : sans perdre un point de vie, en moins de deux minutes, de nuit… Le relever rapporte moitié plus de points, le manquer n'empêche pas de réussir la mission
+- Quatre missions de plus au tableau : abattre un boss de donjon ou de raid, en abattre un sans aucune mort dans le groupe, vaincre un rare jamais vaincu, battre son record sur une bête déjà prise
+- Accomplir les trois missions du jour rapporte 50 points de plus
+- Fiches de mission : intitulés et textes sur la même ligne
+
 # MHHunt 0.13.0 — « La salle des trophées »
 
 - Salle des trophées (`/mhtrophees`, page Boss ou refuge) : une plaque par boss vaincu, donjon par donjon, rangée par niveau, avec un objet pris sur lui : près de 200 trophées dans 28 donjons et huit raids, du Gouffre de Ragefeu à Naxxramas, les nouveaux lieux de Forever compris (un crâne gravé pour les autres boss) ; cerclée de laiton s'il est tombé sans aucune mort

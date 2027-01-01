@@ -111,6 +111,7 @@ function MHH_FicheMission(c, x, largeur)
     local but = Ligne("titre", 14, 0.50, 0.08, 0.03)
     local lieu = Texte("texte", 11.5, 0.11, 0.06, 0.02, largeur - COL - 4)
     local indice = Ligne("texte", 11.5, 0.11, 0.06, 0.02)
+    local defi = Ligne("texte", 11.5, 0.58, 0.26, 0.02)
     local gain = Ligne("titre", 12.5, 0.11, 0.29, 0.07)
     local cadeau = Texte("texte", 11.5, 0.11, 0.06, 0.02, 100)
     local fond = Trait(22, 0.34, 0.20, 0.09, 0.17)
@@ -131,7 +132,7 @@ function MHH_FicheMission(c, x, largeur)
             o:Show()
         end
         local function Haut(fs) return math.ceil(fs:GetStringHeight() or 12) end
-        for _, o in ipairs({ but.nom, but.val, lieu, indice.nom, indice.val, gain.nom, gain.val, cadeau,
+        for _, o in ipairs({ but.nom, but.val, lieu, indice.nom, indice.val, defi.nom, defi.val, gain.nom, gain.val, cadeau,
             fond, haut, bas, mots, marge }) do o:Hide() end
         if d.objectif then
             Poser(but.nom, 0, -3, L("OBJECTIF"))
@@ -144,16 +145,23 @@ function MHH_FicheMission(c, x, largeur)
             y = y - 5
         end
         if d.indice and d.indice ~= "" then
-            Poser(indice.nom, 0, -1, L("INDICE"))
+            Poser(indice.nom, 0, -2.7, L("INDICE"))
             Poser(indice.val, COL, 0, d.indice)
             y = y - Haut(indice.val) - 6
         end
+        if d.defi then
+            Poser(defi.nom, 0, -2.7, L("DÉFI"))
+            Poser(defi.val, COL, 0, d.defi)
+            if d.defiReussi then defi.val:SetTextColor(0.11, 0.29, 0.07) else defi.val:SetTextColor(0.58, 0.26, 0.02) end
+            y = y - Haut(defi.val) - 6
+        end
         if d.points then
+            -- trois polices, une seule ligne de base
             Poser(fond, -4, 0)
             Poser(haut, -4, 0)
             Poser(bas, -4, -21)
-            Poser(gain.nom, 0, -6, L("RÉCOMPENSE"))
-            Poser(gain.val, COL, -4, "+" .. d.points .. L(" points"))
+            Poser(gain.nom, 0, -7.7, L("RÉCOMPENSE"))
+            Poser(gain.val, COL, -5.7, "+" .. d.points .. L(" points"))
             local pris = math.ceil(gain.val:GetStringWidth() or 70) + 12
             cadeau:SetWidth(largeur - COL - pris - 6)
             pcall(cadeau.SetWordWrap, cadeau, false)
