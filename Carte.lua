@@ -72,6 +72,7 @@ end
 -- ================= BOSS (page Boss, voir Boss.lua) =================
 if MH_TEXTES and MH_TEXTES.en then
     for fr, en in pairs({
+        ["Envoyer à"] = "Send to",
         [" boss vaincu"] = " boss slain", [" boss vaincus"] = " bosses slain",
         [" victoire"] = " kill", [" victoires"] = " kills",
         [" sans mort"] = " deathless", ["Dernier : "] = "Latest: ",
@@ -244,12 +245,27 @@ end
 local function Onglet(p, x, y, w, libelle, clic)
     local b = CreateFrame("Button", nil, p)
     b:SetPoint("TOPLEFT", p, "TOPLEFT", x, y)
-    b:SetSize(w, 22)
-    b.lbl = U.Txt(b, 10.5, U.CREME, w / 2, -11, nil, "CENTER")
+    b:SetSize(w, 24)
+    -- cartouche de bois en trois morceaux : les bouts ne sont pas étirés
+    local BOUT, morceaux = 10, {}
+    for i, m in ipairs({ { 0, BOUT, 0, 0.125 }, { BOUT, w - 2 * BOUT, 0.125, 0.875 }, { w - BOUT, BOUT, 0.875, 1 } }) do
+        local t = b:CreateTexture(nil, "ARTWORK")
+        t:SetPoint("TOPLEFT", b, "TOPLEFT", m[1], 0)
+        t:SetSize(m[2], 24)
+        t:SetTexCoord(m[3], m[4], 0, 1)
+        morceaux[i] = t
+    end
+    local function Bois(survol)
+        for _, t in ipairs(morceaux) do
+            t:SetTexture(T .. "UI\\" .. (survol and "cartouche_actif" or "cartouche") .. ".tga")
+        end
+    end
+    Bois(false)
+    b.lbl = U.Txt(b, w < 30 and 15 or 11.5, U.CREME, w / 2, -12, nil, "CENTER")
     b.lbl:SetText(libelle)
-    local s = b:CreateTexture(nil, "HIGHLIGHT")
-    s:SetAllPoints()
-    s:SetColorTexture(0.95, 0.80, 0.42, 0.18)
+    b:SetScript("OnEnter", function() Bois(true) end)
+    b:SetScript("OnLeave", function() Bois(false) end)
+    b:SetScript("OnHide", function() Bois(false) end)
     b:SetScript("OnClick", clic)
     return b
 end
@@ -612,12 +628,10 @@ local function Creer()
 
     -- barre du bas, dans le même bois que les panneaux : navigation, réglages, envoi
     Panneau(P, 6, -359, 568, 28)
-    local function Filet(x) U.Aplat(P, x, -364, 1, 18, 0.78, 0.62, 0.30, 0.55, "ARTWORK") end
-    W.avant = Onglet(P, 10, -362, 24, "‹", function() MHH_Carte(rang - 1) end)
-    W.moi = Onglet(P, 34, -362, 76, L("Ma carte"), function() MHH_Carte(0) end)
-    W.apres = Onglet(P, 110, -362, 24, "›", function() MHH_Carte(rang + 1) end)
-    Filet(140)
-    W.fondBtn = Onglet(P, 146, -362, 70, L("Décor"), function()
+    W.avant = Onglet(P, 10, -361, 24, "‹", function() MHH_Carte(rang - 1) end)
+    W.moi = Onglet(P, 36, -361, 80, L("Ma carte"), function() MHH_Carte(0) end)
+    W.apres = Onglet(P, 118, -361, 24, "›", function() MHH_Carte(rang + 1) end)
+    W.fondBtn = Onglet(P, 158, -361, 68, L("Décor"), function()
         local d = DB()
         d.carte = d.carte or {}
         local suivant = 1
@@ -625,21 +639,20 @@ local function Creer()
         d.carte.decor = DECORS[suivant]
         MHH_Carte(0)
     end)
-    W.poseBtn = Onglet(P, 220, -362, 70, L("Pose"), function()
+    W.poseBtn = Onglet(P, 230, -361, 62, L("Pose"), function()
         local d = DB()
         d.carte = d.carte or {}
         d.carte.pose = (d.carte.pose or 1) % #POSES + 1
         MHH_Carte(0)
     end)
-    local envoyer = U.Txt(P, 9, U.OR, 318, -368, 60)
-    envoyer:SetText(L("ENVOYER"))
-    local sep = U.Aplat(P, 310, -364, 1, 18, 0.78, 0.62, 0.30, 0.55, "ARTWORK")
+    local envoyer = U.Txt(P, 10.5, U.OR, 336, -373, nil, "CENTER")
+    envoyer:SetText(L("Envoyer à"))
     W.envois = {
-        Onglet(P, 372, -362, 62, L("Cible"), function() MHH_EnvoyerCarte("cible") end),
-        Onglet(P, 438, -362, 62, L("Groupe"), function() MHH_EnvoyerCarte("groupe") end),
-        Onglet(P, 504, -362, 62, L("Guilde"), function() MHH_EnvoyerCarte("guilde") end),
+        Onglet(P, 370, -361, 62, L("Cible"), function() MHH_EnvoyerCarte("cible") end),
+        Onglet(P, 436, -361, 64, L("Groupe"), function() MHH_EnvoyerCarte("groupe") end),
+        Onglet(P, 504, -361, 66, L("Guilde"), function() MHH_EnvoyerCarte("guilde") end),
     }
-    W.envoiDeco = { envoyer, sep }
+    W.envoiDeco = { envoyer }
 end
 
 -- le joueur d'une carte reçue, s'il est dans le groupe
