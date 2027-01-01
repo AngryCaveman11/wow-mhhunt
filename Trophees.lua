@@ -26,7 +26,12 @@ end
 -- Marque gravée au fer sur la plaque : une image de Textures/Trophees par
 -- boss (nom ou numéro du PNJ relevé par Boss.lua), sinon le crâne commun.
 -- (Les têtes 3D ont été essayées : ce client montre le mauvais personnage.)
-local MARQUES = {}
+local MARQUES = {
+    [644] = "rhahkzor", ["Rhahk'Zor"] = "rhahkzor", [643] = "sneed", ["Sneed"] = "sneed",
+    [1763] = "gilnid", ["Gilnid"] = "gilnid",
+    [646] = "smite", ["Mr. Smite"] = "smite", ["M. Smite"] = "smite", ["Monsieur Smite"] = "smite",
+    [645] = "cuistot", ["Cookie"] = "cuistot", ["Cuistot"] = "cuistot",
+}
 
 local exemple
 local function DB() return MHH_DB end
@@ -130,7 +135,7 @@ local function Creer()
         f:SetPoint("CENTER", S, "TOPLEFT", p[1], -p[2])
         f:EnableMouse(true)
         f.marque = f:CreateTexture(nil, "ARTWORK")
-        f.marque:SetSize(58, 58)
+        f.marque:SetSize(61, 61)
         f.marque:SetPoint("CENTER", 0, 3)
         -- anneau et étiquette passent devant
         local d = CreateFrame("Frame", nil, f)
@@ -235,8 +240,8 @@ function MHH_OuvrirTrophees(test)
             return { nom = nom, lieu = lieu, kills = kills, record = record, parfaits = parfaits, premiere = 1767200000 + k }
         end
         exemple = { B("Rhahk'Zor", "Les Mortemines", 3, 48, 3, 1), B("Sneed", "Les Mortemines", 2, 72, 0, 2),
-            B("Gilnid", "Les Mortemines", 2, 55, 1, 3), B("Edwin VanCleef", "Les Mortemines", 3, 134, 1, 4),
-            B("Archimage Arugal", "Donjon d'Ombrecroc", 1, 98, 0, 5), B("Herod", "Monastère écarlate", 1, 55, 1, 6) }
+            B("Gilnid", "Les Mortemines", 2, 55, 1, 3), B("M. Smite", "Les Mortemines", 2, 90, 0, 4), B("Edwin VanCleef", "Les Mortemines", 3, 134, 1, 5),
+            B("Archimage Arugal", "Donjon d'Ombrecroc", 1, 98, 0, 6), B("Herod", "Monastère écarlate", 1, 55, 1, 7) }
     end
     if not W then Creer() end
     page = 1
