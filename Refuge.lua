@@ -265,7 +265,7 @@ local function Rafraichir()
     for i, dc in ipairs(DECORS) do
         local btn = W.decors[i]
         btn.img:SetDesaturated(false)
-        btn.img:SetAlpha(a[dc.cle] and 1 or 0.5) -- pas encore bâti : pâle, mais en couleur
+        btn.img:SetAlpha(a[dc.cle] and 1 or 0.62) -- pas encore bâti : pâle, mais en couleur
         btn.lbl:SetText(a[dc.cle] and "|cff1f5210" .. L("Posé") .. "|r"
             or (MHH_PeutPayer(dc.cout) and "|cff6a3a0a" .. L("Bâtir") .. "|r" or "|cff8a7a64" .. L("Bâtir") .. "|r"))
     end
@@ -306,7 +306,12 @@ local function Creer()
         U.Aplat(cadre, 0, 0, 436, 36, 0.93, 0.86, 0.71, 0.62, "BORDER")
         U.Aplat(cadre, 0, -35, 436, 1, 0.55, 0.38, 0.18, 0.43, "BORDER", 1)
         local l = { cadre = cadre }
-        l.img = U.Image(cadre, 3, -2, 32, 32)
+        -- portrait dans un petit cadre, avec son ombre
+        U.Aplat(cadre, 5, -3, 34, 33, 0.17, 0.09, 0.03, 0.30, "BORDER", 2)
+        U.Aplat(cadre, 3, -1, 34, 33, 0.34, 0.20, 0.09, 1, "BORDER", 3)
+        U.Aplat(cadre, 4, -2, 32, 31, 0.72, 0.56, 0.28, 1, "BORDER", 4)
+        U.Image(cadre, 5, -3, 30, 29, T .. "Vignettes\\parchemin.tga", "BORDER", 5)
+        l.img = U.Image(cadre, 6, -3, 28, 28)
         l.nom = U.Txt(cadre, 11, U.ENCRE, 42, -5, 180)
         U.Aplat(cadre, 42, -23, 110, 6, 0.45, 0.33, 0.20, 1, "ARTWORK")
         l.jauge = U.Aplat(cadre, 42, -23, 1, 6, 0.68, 0.20, 0.13, 1, "OVERLAY")
