@@ -192,7 +192,7 @@ local function Voir(q, obtenu)
     local bas = math.min(-168, y - 8)
     v.trait:ClearAllPoints()
     v.trait:SetPoint("TOPLEFT", v.carte, "TOPLEFT", 24, bas)
-    v.mots:SetText("« " .. (q.citation or "") .. " »")
+    v.mots:SetText(MHH_Insecable("« " .. (q.citation or "") .. " »"))
     v.mots:ClearAllPoints()
     v.mots:SetPoint("TOPLEFT", v.carte, "TOPLEFT", 30, bas - 10)
     local h = -bas + 10 + math.ceil(v.mots:GetStringHeight() or 30) + 22

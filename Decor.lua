@@ -70,6 +70,14 @@ function MHH_Titre(parent, relatif, y, largeur, hauteur)
     return t
 end
 
+-- Espaces insécables : un « » » ou un point d'interrogation ne passe jamais
+-- seul à la ligne
+function MHH_Insecable(txt)
+    local I = "\194\160"
+    txt = txt:gsub("« ", "«" .. I):gsub(" »", I .. "»"):gsub(" ([%?!;:])", I .. "%1")
+    return txt
+end
+
 -- ================= FICHE DE MISSION =================
 -- Le texte d'une carte de mission, rangé comme sur une fiche de quête :
 -- objectif, indice, récompense, puis la citation. Une ligne vide disparaît.
@@ -119,7 +127,7 @@ function MHH_FicheMission(c, x, largeur)
         local function Poser(o, dx, dy, txt)
             o:ClearAllPoints()
             o:SetPoint("TOPLEFT", c, "TOPLEFT", x + dx, y + dy)
-            if txt then o:SetText(txt) end
+            if txt then o:SetText(MHH_Insecable(txt)) end
             o:Show()
         end
         local function Haut(fs) return math.ceil(fs:GetStringHeight() or 12) end
