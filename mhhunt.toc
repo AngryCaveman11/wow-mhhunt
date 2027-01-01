@@ -31,4 +31,5 @@ Carte.lua
 Refuge.lua
 Carton.lua
 Titres.lua
+TropheesListe.lua
 Trophees.lua

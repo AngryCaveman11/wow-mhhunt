@@ -24,58 +24,21 @@ if MH_TEXTES and MH_TEXTES.en then
     end
 end
 
--- Ce qui est accroché à la plaque : un objet pris sur le boss (une image de
--- Textures/Trophees, par nom ou numéro du PNJ relevé par Boss.lua), sinon le
--- crâne commun, gravé au fer.
+-- Ce qui est accroché à la plaque : un objet pris sur le boss, retrouvé par son
+-- numéro ou son nom (TropheesListe.lua), sinon le crâne commun.
 -- (Les têtes 3D ont été essayées : ce client montre le mauvais personnage.)
-local MARQUES = {
-    [644] = "rhahkzor", ["Rhahk'Zor"] = "rhahkzor", [643] = "sneed", ["Sneed"] = "sneed",
-    [1763] = "gilnid", ["Gilnid"] = "gilnid",
-    [646] = "smite", ["Mr. Smite"] = "smite", ["M. Smite"] = "smite", ["Monsieur Smite"] = "smite",
-    [639] = "vancleef", ["Edwin VanCleef"] = "vancleef",
-    [645] = "cuistot", ["Cookie"] = "cuistot", ["Cuistot"] = "cuistot",
-    -- Donjon d'Ombrecroc
-    [3886] = "tranchegriffe", ["Razorclaw the Butcher"] = "tranchegriffe", ["Tranchegriffe le Boucher"] = "tranchegriffe",
-    [3887] = "argelaine", ["Baron Silverlaine"] = "argelaine", ["Baron d'Argelaine"] = "argelaine",
-    [4278] = "printeval", ["Commander Springvale"] = "printeval", ["Commandant Printeval"] = "printeval",
-    [4279] = "odo", ["Odo the Blindwatcher"] = "odo", ["Odo l'Aveugle"] = "odo",
-    [4274] = "fenrus", ["Fenrus the Devourer"] = "fenrus", ["Fenrus le Dévoreur"] = "fenrus",
-    [4275] = "arugal", ["Archmage Arugal"] = "arugal", ["Archimage Arugal"] = "arugal",
-    -- Monastère écarlate
-    [3983] = "vishas", ["Interrogator Vishas"] = "vishas", ["Interrogateur Vishas"] = "vishas",
-    [4543] = "thalnos", ["Bloodmage Thalnos"] = "thalnos", ["Mage de sang Thalnos"] = "thalnos",
-    [3974] = "loksey", ["Houndmaster Loksey"] = "loksey", ["Maître-chien Loksey"] = "loksey",
-    [6487] = "doan", ["Arcanist Doan"] = "doan", ["Arcaniste Doan"] = "doan",
-    [3975] = "herod", ["Herod"] = "herod", ["Hérode"] = "herod",
-    [3976] = "mograine", ["Scarlet Commander Mograine"] = "mograine", ["Commandant écarlate Mograine"] = "mograine",
-    [3977] = "mograine", ["High Inquisitor Whitemane"] = "mograine", ["Grand Inquisiteur Blanchetête"] = "mograine",
-    -- Gouffre de Ragefeu
-    [11517] = "lorgnesilex", ["Oggleflint"] = "lorgnesilex", ["Lorgnesilex"] = "lorgnesilex",
-    [11520] = "taragaman", ["Taragaman the Hungerer"] = "taragaman", ["Taragaman l'Affameur"] = "taragaman",
-    [11518] = "jergosh", ["Jergosh the Invoker"] = "jergosh", ["Jergosh l'Invocateur"] = "jergosh",
-    [11519] = "bazzalan", ["Bazzalan"] = "bazzalan",
-    -- Cavernes des lamentations
-    [3671] = "anacondra", ["Lady Anacondra"] = "anacondra", ["Dame Anacondra"] = "anacondra",
-    [3669] = "cobrahn", ["Lord Cobrahn"] = "cobrahn", ["Seigneur Cobrahn"] = "cobrahn",
-    [3670] = "pythas", ["Lord Pythas"] = "pythas", ["Seigneur Pythas"] = "pythas",
-    [3673] = "serpentis", ["Lord Serpentis"] = "serpentis", ["Seigneur Serpentis"] = "serpentis",
-    [5775] = "verdan", ["Verdan the Everliving"] = "verdan", ["Verdan l'Immortel"] = "verdan",
-    [3654] = "mutanus", ["Mutanus the Devourer"] = "mutanus", ["Mutanus le Dévoreur"] = "mutanus",
-    -- La Prison
-    [1696] = "targorr", ["Targorr the Dread"] = "targorr", ["Targorr le Terrifiant"] = "targorr",
-    [1666] = "kam", ["Kam Deepfury"] = "kam",
-    [1717] = "hamhock", ["Hamhock"] = "hamhock",
-    [1716] = "thredd", ["Bazil Thredd"] = "thredd",
-    [1663] = "dextren", ["Dextren Ward"] = "dextren",
-    [1720] = "bruegal", ["Bruegal Ironknuckle"] = "bruegal", ["Bruegal Poing-de-Fer"] = "bruegal",
-    -- Profondeurs de Brassenoire
-    [4887] = "ghamoora", ["Ghamoo-ra"] = "ghamoora", ["Ghamoo-Ra"] = "ghamoora",
-    [4831] = "sarevess", ["Lady Sarevess"] = "sarevess", ["Dame Sarevess"] = "sarevess",
-    [6243] = "gelihast", ["Gelihast"] = "gelihast",
-    [12902] = "lorgus", ["Lorgus Jett"] = "lorgus",
-    [4832] = "kelris", ["Twilight Lord Kelris"] = "kelris", ["Seigneur du crépuscule Kelris"] = "kelris",
-    [4829] = "akumai", ["Aku'mai"] = "akumai",
-}
+local MARQUES, EFFETS, TAILLES = {}, MHH_TROPHEES_EFFETS or {}, MHH_TROPHEES_TAILLES or {}
+local RANG = {}
+local function Cle(lieu) -- « La Prison », « Prison » et « The Stockade » se valent
+    return ((lieu or ""):lower():gsub("^l[ea]s? ", ""):gsub("^the ", ""))
+end
+for rang, lieu in ipairs(MHH_TROPHEES or {}) do
+    for _, nom in ipairs({ lieu.lieu, lieu.en or lieu.lieu, lieu.aussi or lieu.lieu }) do RANG[Cle(nom)] = rang end
+    for _, b in ipairs(lieu) do
+        if b[2] > 0 then MARQUES[b[2]] = b[1] end
+        for i = 3, #b do MARQUES[b[i]] = b[1] end
+    end
+end
 
 local exemple
 local function DB() return MHH_DB end
@@ -112,6 +75,8 @@ local function Pages()
     end
     table.sort(ordre, function(a, b)
         if a.raid ~= b.raid then return not a.raid end
+        local ra, rb = RANG[Cle(a.lieu)] or 99, RANG[Cle(b.lieu)] or 99 -- par niveau
+        if ra ~= rb then return ra < rb end
         return a.lieu < b.lieu
     end)
     local pages = {}
@@ -121,9 +86,10 @@ local function Pages()
             return a.nom < b.nom
         end)
         local n = math.ceil(#l.liste / PAR_PAGE)
+        local part = math.ceil(#l.liste / math.max(1, n)) -- 6 boss : 3 et 3, pas 5 et 1
         for i = 1, n do
             local p = { titre = l.lieu .. (n > 1 and ("  " .. i .. "/" .. n) or "") }
-            for k = 1, PAR_PAGE do p[k] = l.liste[(i - 1) * PAR_PAGE + k] end
+            for k = 1, part do p[k] = l.liste[(i - 1) * part + k] end
             pages[#pages + 1] = p
         end
     end
@@ -133,41 +99,6 @@ end
 -- ================= LA PIÈCE =================
 -- positions relevées sur l'image, dans un repère de 640 x 400
 local PLAQUES = { { 225.5, 127 }, { 328, 127 }, { 431.5, 127 }, { 274.5, 213.5 }, { 377, 213.5 } }
--- Ce qui vit sur certains trophées. Positions depuis le centre du cercle.
---   lueur : image additive qui respire ; grains : sources de feux follets ;
---   vapeur : sources de fumée ; eclats : reflets brefs sur le métal
-local EFFETS = {
-    thalnos = { lueur = { 0.30, 0.95, 1.5 }, grains = { { -6.2, -1 }, { 7.3, -2 } }, teinte = { 0.30, 0.68, 1 } },
-    arugal = { lueur = { 0.20, 0.80, 1.1 }, grains = { { 5, -18 }, { 9, -20 } }, teinte = { 0.80, 0.38, 1 } },
-    gilnid = { lueur = { 0.05, 0.45, 0.7 } },
-    cuistot = { vapeur = { { -5, -9 }, { 4, -10 } } },
-    vancleef = { eclats = { { -17.5, -22 }, { 17, -22 } } },
-    mograine = { eclats = { { 18, -21 }, { -11, -15 } } },
-    herod = { eclats = { { 2.5, -22 }, { 21, -5 } } },
-    sneed = { eclats = { { -14, -15 }, { 13, -12 } } },
-    tranchegriffe = { eclats = { { 9, -3 } } },
-    argelaine = { eclats = { { -10, -19 } } },
-    printeval = { eclats = { { -0.5, -13 } } },
-    lorgnesilex = { lueur = { 0.15, 0.95, 1.3 }, grains = { { 3, -10 }, { -1, -5 } }, teinte = { 1, 0.50, 0.14 } },
-    taragaman = { lueur = { 0.15, 0.85, 1.8 }, grains = { { -11, 7 }, { 11, 7 } }, teinte = { 1, 0.55, 0.18 } },
-    bazzalan = { lueur = { 0.15, 0.95, 1.2 }, eclats = { { 19, -23 } } },
-    serpentis = { lueur = { 0.20, 0.85, 1.0 }, grains = { { -1, -22 }, { 1, -19 } }, teinte = { 0.35, 1, 0.45 } },
-    verdan = { lueur = { 0.05, 0.50, 0.8 }, grains = { { 2, -12 }, { 8, -22 } }, teinte = { 0.40, 1, 0.50 } },
-    mutanus = { eclats = { { 19, -21 } } },
-    kam = { eclats = { { -18, 18 } } },
-    targorr = { eclats = { { -7, -14 } } },
-    thredd = { eclats = { { -5.5, -20 } } },
-    bruegal = { eclats = { { 6, -2 } } },
-    sarevess = { eclats = { { 19, -23 }, { 22, -17 } } },
-    lorgus = { lueur = { 0.10, 0.90, 2.0 } },
-    kelris = { lueur = { 0.05, 0.60, 0.5 } },
-    akumai = { lueur = { 0.05, 0.55, 0.7 }, eclats = { { -4, -2 } } },
-}
--- Taille à l'écran : une arme de guerre déborde de l'écusson, un crâne non
-local TAILLES = { mograine = 102, herod = 102, vancleef = 102, arugal = 92, tranchegriffe = 92, rhahkzor = 84,
-    thalnos = 66, argelaine = 68, doan = 68, vishas = 68,
-    bazzalan = 88, taragaman = 74, serpentis = 86, mutanus = 86, kam = 80, hamhock = 100, thredd = 68,
-    targorr = 84, sarevess = 104, gelihast = 98, ghamoora = 90, lorgus = 70, akumai = 72 }
 local W, page = nil, 1
 local Rafraichir
 
@@ -455,17 +386,18 @@ local function Creer()
     for i = 1, n do
         local q = MHH_MISSIONS[i]
         local f = CreateFrame("Frame", nil, S)
-        f:SetSize(24, 24)
-        f:SetPoint("BOTTOM", S, "TOPLEFT", 334 + (i - (n + 1) / 2) * 42, -284)
+        f:SetSize(26, 26)
+        f:SetPoint("BOTTOM", S, "TOPLEFT", 334 + (i - (n + 1) / 2) * 42, -285.5)
         f:EnableMouse(true)
-        f.ombre = U.Image(f, -7, 6, 42, 42, T .. "Trophees\\ombre_vignette.tga", "BACKGROUND")
         local survol = f:CreateTexture(nil, "HIGHLIGHT")
         survol:SetAllPoints()
         survol:SetColorTexture(1, 0.85, 0.5, 0.16)
         f:SetScript("OnMouseUp", function(self) Voir(q, self.date) end)
-        f.bord = U.Aplat(f, 0, 0, 24, 24, 0.45, 0.29, 0.14, 1, "ARTWORK", 0)
-        f.papier = U.Image(f, 1, -1, 22, 22, T .. "Vignettes\\parchemin.tga", "ARTWORK", 1)
-        f.img = U.Image(f, 2, -2, 20, 20, T .. "Missions\\" .. q.id .. ".tga", "ARTWORK", 2)
+        -- un petit cadre appuyé au mur : son ombre s'en décolle vers le pied
+        f.cadre = U.Image(f, -9, 8, 48, 48, T .. "Trophees\\cadre_vignette.tga", "ARTWORK", 3)
+        f.papier = U.Image(f, 2, -2, 22, 22, T .. "Vignettes\\parchemin.tga", "ARTWORK", 0)
+        f.img = U.Image(f, 3, -3, 20, 20, T .. "Missions\\" .. q.id .. ".tga", "ARTWORK", 1)
+        f.dedans = U.Image(f, -9, 8, 48, 48, T .. "Trophees\\cadre_dedans.tga", "ARTWORK", 2)
         f:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             if self.date then
@@ -503,6 +435,9 @@ Rafraichir = function()
             f.anneau:SetTexture(T .. "Trophees\\cercle_" .. metal .. ".tga")
             f.liseret:SetTexture(T .. "Trophees\\etiquette_" .. metal .. ".tga")
             f.nom:SetText(e.nom)
+            -- un nom long rétrécit au lieu d'être coupé
+            local _, lettres = e.nom:gsub("[^\128-\191]", "")
+            pcall(MHH_Police, f.nom, math.max(5.6, math.min(8.5, 8.5 * 21 / math.max(1, lettres))), nil, "titre")
             local objet = MARQUES[e.npc or 0] or MARQUES[e.nom]
             f.marque:SetTexture(T .. "Trophees\\" .. (objet or "marque") .. ".tga")
             local effet = EFFETS[objet or ""]
@@ -527,7 +462,7 @@ Rafraichir = function()
         local fait = faites[s.id] or (exemple and i <= 3 and "31/12/26") or nil
         s.f.date = fait
         -- pas encore gagné : sa marque au fer sur la planche, rien d'autre
-        for _, t in ipairs({ s.f.ombre, s.f.bord, s.f.papier }) do t:SetShown(fait ~= nil) end
+        for _, t in ipairs({ s.f.cadre, s.f.papier, s.f.dedans }) do t:SetShown(fait ~= nil) end
         pcall(s.f.img.SetDesaturated, s.f.img, not fait)
         if fait then s.f.img:SetVertexColor(1, 1, 1, 1) else s.f.img:SetVertexColor(0.16, 0.10, 0.07, 0.60) end
     end
@@ -537,45 +472,14 @@ function MHH_OuvrirTrophees(test)
     if not DB() then return end
     exemple = nil
     if test then
-        local function B(nom, lieu, kills, record, parfaits, k, npc)
-            return { nom = nom, npc = npc, lieu = lieu, kills = kills, record = record, parfaits = parfaits, premiere = 1767200000 + k }
+        exemple = {}
+        for _, lieu in ipairs(MHH_TROPHEES or {}) do
+            for _, b in ipairs(lieu) do
+                local k = #exemple
+                exemple[k + 1] = { nom = b[3], npc = b[2], lieu = lieu.lieu, kills = 1 + k % 3, record = 48 + k * 7 % 240,
+                    parfaits = k % 2, premiere = 1767200000 + k }
+            end
         end
-        exemple = { B("Rhahk'Zor", "Les Mortemines", 3, 48, 3, 1), B("Sneed", "Les Mortemines", 2, 72, 0, 2),
-            B("Gilnid", "Les Mortemines", 2, 55, 1, 3), B("M. Smite", "Les Mortemines", 2, 90, 0, 4), B("Edwin VanCleef", "Les Mortemines", 3, 134, 1, 5),
-            B("Tranchegriffe", "Donjon d'Ombrecroc", 1, 48, 0, 6, 3886),
-            B("Baron d'Argelaine", "Donjon d'Ombrecroc", 2, 55, 1, 7, 3887),
-            B("Printeval", "Donjon d'Ombrecroc", 3, 62, 0, 8, 4278),
-            B("Odo l'Aveugle", "Donjon d'Ombrecroc", 1, 69, 1, 9, 4279),
-            B("Fenrus", "Donjon d'Ombrecroc", 2, 76, 0, 10, 4274),
-            B("Archimage Arugal", "Donjon d'Ombrecroc", 3, 83, 1, 11, 4275),
-            B("Vishas", "Monastère écarlate", 1, 90, 0, 12, 3983),
-            B("Thalnos", "Monastère écarlate", 2, 97, 1, 13, 4543),
-            B("Loksey", "Monastère écarlate", 3, 104, 0, 14, 3974),
-            B("Doan", "Monastère écarlate", 1, 111, 1, 15, 6487),
-            B("Herod", "Monastère écarlate", 2, 118, 0, 16, 3975),
-            B("Mograine", "Monastère écarlate", 3, 125, 1, 17, 3976),
-            B("Lorgnesilex", "Gouffre de Ragefeu", 1, 130, 0, 18, 11517),
-            B("Taragaman l'Affameur", "Gouffre de Ragefeu", 2, 135, 1, 19, 11520),
-            B("Jergosh l'Invocateur", "Gouffre de Ragefeu", 3, 140, 0, 20, 11518),
-            B("Bazzalan", "Gouffre de Ragefeu", 1, 145, 1, 21, 11519),
-            B("Dame Anacondra", "Cavernes des lamentations", 2, 150, 0, 22, 3671),
-            B("Seigneur Cobrahn", "Cavernes des lamentations", 3, 155, 1, 23, 3669),
-            B("Seigneur Pythas", "Cavernes des lamentations", 1, 160, 0, 24, 3670),
-            B("Seigneur Serpentis", "Cavernes des lamentations", 2, 165, 1, 25, 3673),
-            B("Verdan l'Immortel", "Cavernes des lamentations", 3, 170, 0, 26, 5775),
-            B("Mutanus le Dévoreur", "Cavernes des lamentations", 1, 175, 1, 27, 3654),
-            B("Targorr le Terrifiant", "La Prison", 2, 180, 0, 28, 1696),
-            B("Kam Deepfury", "La Prison", 3, 185, 1, 29, 1666),
-            B("Hamhock", "La Prison", 1, 190, 0, 30, 1717),
-            B("Bazil Thredd", "La Prison", 2, 195, 1, 31, 1716),
-            B("Dextren Ward", "La Prison", 3, 200, 0, 32, 1663),
-            B("Bruegal Poing-de-Fer", "La Prison", 1, 205, 1, 33, 1720),
-            B("Ghamoo-Ra", "Profondeurs de Brassenoire", 2, 210, 0, 34, 4887),
-            B("Dame Sarevess", "Profondeurs de Brassenoire", 3, 215, 1, 35, 4831),
-            B("Gelihast", "Profondeurs de Brassenoire", 1, 220, 0, 36, 6243),
-            B("Lorgus Jett", "Profondeurs de Brassenoire", 2, 225, 1, 37, 12902),
-            B("Seigneur du crépuscule Kelris", "Profondeurs de Brassenoire", 3, 230, 0, 38, 4832),
-            B("Aku'mai", "Profondeurs de Brassenoire", 1, 235, 1, 39, 4829) }
     end
     if not W then Creer() end
     if W.vue then W.vue:Hide() end
