@@ -1,8 +1,7 @@
 -- MHHunt — Trophees.lua : charger EN DERNIER (après Quete, Refuge et Boss)
 -- La salle des trophées : une plaque par boss vaincu, donjon par donjon, et
 -- les souvenirs de missions sur l'étagère.
--- /mhtrophees pour l'ouvrir, /mhtrophees test pour un exemple,
--- /mhtrophees marque ou tetes pour choisir ce que montrent les plaques.
+-- /mhtrophees pour l'ouvrir, /mhtrophees test pour un exemple.
 local U = MHH_UI
 if not U then return end
 local L = MHH_L or function(s) return s end
@@ -24,18 +23,10 @@ if MH_TEXTES and MH_TEXTES.en then
     end
 end
 
--- Numéro du PNJ, pour montrer sa tête. Boss.lua le relève pendant le combat ;
--- cette liste sert aux victoires d'avant.
-local PNJ = {
-    ["Rhahk'Zor"] = 644, ["Sneed"] = 643, ["Gilnid"] = 1763, ["Mr. Smite"] = 646, ["Captain Greenskin"] = 647,
-    ["Edwin VanCleef"] = 639, ["Cookie"] = 645,
-    ["Rethilgore"] = 3914, ["Razorclaw the Butcher"] = 3886, ["Baron Silverlaine"] = 3887,
-    ["Commander Springvale"] = 4278, ["Odo the Blindwatcher"] = 4279, ["Fenrus the Devourer"] = 4274,
-    ["Fenrus le Dévoreur"] = 4274, ["Wolf Master Nandos"] = 3927, ["Archmage Arugal"] = 4275, ["Archimage Arugal"] = 4275,
-    ["Interrogator Vishas"] = 3983, ["Bloodmage Thalnos"] = 4543, ["Houndmaster Loksey"] = 3974,
-    ["Arcanist Doan"] = 6487, ["Herod"] = 3975, ["Scarlet Commander Mograine"] = 3976,
-    ["High Inquisitor Whitemane"] = 3977,
-}
+-- Marque gravée au fer sur la plaque : une image de Textures/Trophees par
+-- boss (nom ou numéro du PNJ relevé par Boss.lua), sinon le crâne commun.
+-- (Les têtes 3D ont été essayées : ce client montre le mauvais personnage.)
+local MARQUES = {}
 
 local exemple
 local function DB() return MHH_DB end
@@ -68,7 +59,7 @@ local function Pages()
         e.parfaits = e.parfaits + (b.parfaits or 0)
         e.premiere = math.min(e.premiere, b.premiere or e.premiere)
         if b.record and (not e.record or b.record < e.record) then e.record = b.record end
-        e.npc = e.npc or b.npc or PNJ[e.nom]
+        e.npc = e.npc or b.npc
     end
     table.sort(ordre, function(a, b)
         if a.raid ~= b.raid then return not a.raid end
@@ -138,22 +129,9 @@ local function Creer()
         f:SetSize(84, 84)
         f:SetPoint("CENTER", S, "TOPLEFT", p[1], -p[2])
         f:EnableMouse(true)
-        -- la marque au fer : visible tant que la tête n'est pas chargée
         f.marque = f:CreateTexture(nil, "ARTWORK")
-        f.marque:SetTexture(T .. "Trophees\\marque.tga")
-        f.marque:SetSize(56, 56)
+        f.marque:SetSize(58, 58)
         f.marque:SetPoint("CENTER", 0, 3)
-        f.tete = CreateFrame("PlayerModel", nil, f)
-        f.tete:SetSize(72, 72)
-        f.tete:SetPoint("CENTER", 0, 3)
-        f.tete:SetFrameLevel(f:GetFrameLevel() + 1)
-        f.tete:SetScript("OnModelLoaded", function(m)
-            f.marque:Hide()
-            pcall(function()
-                m:SetPortraitZoom(1)
-                m:SetFacing(0.25)
-            end)
-        end)
         -- anneau et étiquette passent devant
         local d = CreateFrame("Frame", nil, f)
         d:SetAllPoints()
@@ -192,12 +170,12 @@ local function Creer()
     for i = 1, n do
         local q = MHH_MISSIONS[i]
         local f = CreateFrame("Frame", nil, S)
-        f:SetSize(24, 24)
+        f:SetSize(28, 28)
         f:SetPoint("BOTTOM", S, "TOPLEFT", 334 + (i - (n + 1) / 2) * 42, -284)
         f:EnableMouse(true)
-        f.bord = U.Aplat(f, 0, 0, 24, 24, 0.72, 0.56, 0.28, 1, "ARTWORK", 0)
-        f.img = U.Image(f, 1, -1, 22, 22, "Interface\\Icons\\" .. (q.icone or "INV_Misc_Note_01"), "ARTWORK", 1)
-        f.img:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        f.bord = U.Aplat(f, 0, 0, 28, 28, 0.45, 0.29, 0.14, 1, "ARTWORK", 0)
+        f.papier = U.Image(f, 1, -1, 26, 26, T .. "Vignettes\\parchemin.tga", "ARTWORK", 1)
+        f.img = U.Image(f, 2, -2, 24, 24, T .. "Missions\\" .. q.id .. ".tga", "ARTWORK", 2)
         f:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             if self.date then
@@ -229,19 +207,12 @@ Rafraichir = function()
         f.boss = e
         f.devant:SetShown(e ~= nil)
         f.marque:SetShown(e ~= nil)
-        local tete = e ~= nil and e.npc ~= nil and not (DB().config and DB().config.trophees == "marque")
-        f.tete:SetShown(tete)
         if e then
             local c = e.parfaits > 0 and OR or BRONZE
             f.anneau:SetVertexColor(c[1], c[2], c[3], 1)
             f.liseret:SetColorTexture(c[1], c[2], c[3], 1)
             f.nom:SetText(e.nom)
-            if tete then
-                pcall(function()
-                    f.tete:ClearModel()
-                    f.tete:SetCreature(e.npc)
-                end)
-            end
+            f.marque:SetTexture(T .. "Trophees\\" .. (MARQUES[e.npc or 0] or MARQUES[e.nom] or "marque") .. ".tga")
         end
     end
     local faites = DB() and DB().missions or {}
@@ -249,7 +220,10 @@ Rafraichir = function()
         local fait = faites[s.id] or (exemple and i <= 3 and "31/12/26") or nil
         s.f.date = fait
         s.f:SetAlpha(fait and 1 or 0.35)
-        pcall(function() s.f.img:SetDesaturated(not fait) end)
+        pcall(function()
+            s.f.img:SetDesaturated(not fait)
+            s.f.papier:SetDesaturated(not fait)
+        end)
     end
 end
 
@@ -272,13 +246,7 @@ end
 
 SLASH_MHHTROPHEES1 = "/mhtrophees"
 SlashCmdList.MHHTROPHEES = function(arg)
-    arg = (arg or ""):lower()
-    -- « marque » : crâne gravé au fer ; « tetes » : la tête 3D du boss
-    local choix = arg:match("marque") or arg:match("tete")
-    if DB() and DB().config and choix then
-        DB().config.trophees = arg:match("marque") and "marque" or nil
-    end
-    MHH_OuvrirTrophees(arg:match("test") ~= nil or (choix ~= nil and exemple ~= nil))
+    MHH_OuvrirTrophees((arg or ""):lower():match("test") ~= nil)
 end
 
 -- bouton sur la page Boss, au bout du bandeau rouge
