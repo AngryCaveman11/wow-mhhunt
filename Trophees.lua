@@ -106,7 +106,6 @@ end
 -- ================= LA PIÈCE =================
 -- positions relevées sur l'image, dans un repère de 640 x 400
 local PLAQUES = { { 225.5, 127 }, { 328, 127 }, { 431.5, 127 }, { 274.5, 213.5 }, { 377, 213.5 } }
-local LUEURS = { { 28, 296, 190, 0.34, 6 }, { 32, 304, 80, 0.34, 9 }, { 139, 145, 96, 0.34, 2.2 }, { 542, 145, 96, 0.34, 2.6 } }
 local W, page = nil, 1
 local Rafraichir
 
@@ -118,22 +117,81 @@ local function Creer()
     S:SetPoint("TOPLEFT", W, "TOPLEFT", 6, -36)
     S:SetSize(640, 400)
 
-    -- le foyer et les lanternes vivent
-    local feux, age = {}, 0
-    for i, p in ipairs(LUEURS) do
-        local t = S:CreateTexture(nil, "BORDER")
-        t:SetTexture(T .. "Carte\\halo.tga")
-        t:SetBlendMode("ADD")
-        t:SetPoint("CENTER", S, "TOPLEFT", p[1], -p[2])
-        t:SetSize(p[3], p[3])
-        feux[i] = t
+    -- Le foyer : 32 images de flammes, fondues l'une dans l'autre. La lumière
+    -- reprend la peinture là où elle est éclairée : le bois et la pierre
+    -- s'avivent, pas l'air devant eux.
+    local function Calque(nom, n, x, y, l, h)
+        local t = S:CreateTexture(nil, "BORDER", nil, n)
+        t:SetTexture(T .. "Trophees\\" .. nom .. ".tga")
+        t:SetPoint("TOPLEFT", S, "TOPLEFT", x, y)
+        t:SetSize(l, h)
+        return t
     end
+    local flammeA = Calque("flammes", 0, 0.25, -232.375, 63.5, 95.25)
+    local flammeB = Calque("flammes", 1, 0.25, -232.375, 63.5, 95.25)
+    local function Image(t, n)
+        local c, l = n % 8, math.floor(n / 8)
+        t:SetTexCoord((c * 128 + 0.5) / 1024, (c * 128 + 127.5) / 1024, (l * 128 + 0.5) / 512, (l * 128 + 127.5) / 512)
+    end
+    local lueurFeu = Calque("lueur_feu", 2, 0, 0, 640, 400)
+    local lampes = { Calque("lueur_lanternes", 2, 0, 0, 320, 400), Calque("lueur_lanternes", 2, 320, 0, 320, 400) }
+    lampes[1]:SetTexCoord(0, 0.5, 0, 1)
+    lampes[2]:SetTexCoord(0.5, 1, 0, 1)
+    lueurFeu:SetBlendMode("ADD")
+    lampes[1]:SetBlendMode("ADD")
+    lampes[2]:SetBlendMode("ADD")
+    -- braises : naissent dans le foyer, meurent sous la voûte
+    local braises = {}
+    for i = 1, 9 do
+        local b = S:CreateTexture(nil, "BORDER", nil, 3)
+        b:SetTexture(T .. "Carte\\halo.tga")
+        b:SetBlendMode("ADD")
+        b:Hide()
+        braises[i] = { t = b, age = -i * 0.35, vie = 0 }
+    end
+    -- bruit doux : un feu ne bat pas la mesure
+    local function Alea(n) local v = math.sin(n * 127.1) * 43758.5453 return v - math.floor(v) end
+    local function Bruit(t, graine)
+        local n = math.floor(t)
+        local f = t - n
+        f = f * f * (3 - 2 * f)
+        return Alea(n + graine) * (1 - f) + Alea(n + 1 + graine) * f
+    end
+    local age, derniere = 0, -1
     S:SetScript("OnUpdate", function(_, dt)
-        age = age + math.min(dt or 0, 0.1)
-        for i, t in ipairs(feux) do
-            local p = LUEURS[i]
-            local k = 0.80 + 0.13 * math.sin(age * p[5] + i) + 0.07 * math.sin(age * p[5] * 2.7 + i * 3)
-            t:SetVertexColor(1, 0.56, 0.18, p[4] * k)
+        dt = math.min(dt or 0, 0.1)
+        age = age + dt
+        local p = age * 14
+        local n = math.floor(p) % 32
+        if n ~= derniere then
+            derniere = n
+            Image(flammeA, n)
+            Image(flammeB, (n + 1) % 32)
+        end
+        flammeB:SetAlpha(p - math.floor(p))
+        lueurFeu:SetAlpha(0.10 + 0.20 * Bruit(age * 2.3, 11) + 0.13 * Bruit(age * 6.1, 57))
+        for i, l in ipairs(lampes) do
+            l:SetAlpha(0.16 + 0.10 * Bruit(age * 0.9, i * 31) + 0.05 * Bruit(age * 3.7, i * 83))
+        end
+        for i, b in ipairs(braises) do
+            b.age = b.age + dt
+            if b.age >= b.vie then
+                if b.vie > 0 or b.age >= 0 then
+                    b.age, b.vie = b.vie > 0 and -math.random() * 1.6 or 0, 0.9 + math.random() * 0.9
+                    b.x, b.y, b.haut = 10 + math.random() * 42, 308 - math.random() * 14, 34 + math.random() * 24
+                    b.pas, b.taille = math.random() * 6, 2.6 + math.random() * 1.8
+                end
+            end
+            if b.age > 0 and b.vie > 0 and b.x then
+                local k = b.age / b.vie
+                b.t:ClearAllPoints()
+                b.t:SetPoint("CENTER", S, "TOPLEFT", b.x + math.sin(k * 5 + b.pas) * 3.5, -(b.y - b.haut * k))
+                b.t:SetSize(b.taille, b.taille)
+                b.t:SetVertexColor(1, 0.72 - 0.38 * k, 0.30 - 0.22 * k, math.min(1, k * 8) * (1 - k) ^ 0.7)
+                b.t:Show()
+            else
+                b.t:Hide()
+            end
         end
     end)
 
