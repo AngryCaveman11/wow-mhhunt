@@ -476,7 +476,7 @@ function MHH_OuvrirTrophees(test)
         for _, lieu in ipairs(MHH_TROPHEES or {}) do
             for _, b in ipairs(lieu) do
                 local k = #exemple
-                exemple[k + 1] = { nom = b[3], npc = b[2], lieu = lieu.lieu, kills = 1 + k % 3, record = 48 + k * 7 % 240,
+                exemple[k + 1] = { nom = b[3], npc = b[2], lieu = lieu.lieu, raid = lieu.raid, kills = 1 + k % 3, record = 48 + k * 7 % 240,
                     parfaits = k % 2, premiere = 1767200000 + k }
             end
         end
