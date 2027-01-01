@@ -178,6 +178,7 @@ local function Creer()
         f:SetSize(28, 28)
         f:SetPoint("BOTTOM", S, "TOPLEFT", 334 + (i - (n + 1) / 2) * 42, -284)
         f:EnableMouse(true)
+        U.Aplat(f, 3, -2, 28, 26, 0.06, 0.03, 0.01, 0.45, "BACKGROUND") -- ombre sur le mur
         f.bord = U.Aplat(f, 0, 0, 28, 28, 0.45, 0.29, 0.14, 1, "ARTWORK", 0)
         f.papier = U.Image(f, 1, -1, 26, 26, T .. "Vignettes\\parchemin.tga", "ARTWORK", 1)
         f.img = U.Image(f, 2, -2, 24, 24, T .. "Missions\\" .. q.id .. ".tga", "ARTWORK", 2)
