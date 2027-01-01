@@ -161,9 +161,9 @@ local function Creer()
         f.anneau:SetPoint("CENTER")
         f.marque = d:CreateTexture(nil, "OVERLAY", nil, 0) -- devant l'anneau
         f.liseret = d:CreateTexture(nil, "OVERLAY", nil, 2) -- étiquette de métal
-        f.liseret:SetSize(100, 17)
-        f.liseret:SetPoint("CENTER", f, "TOPLEFT", 42, -77)
-        f.nom = U.Txt(d, 8.5, U.CREME, 42, -76, 90, "CENTER")
+        f.liseret:SetSize(100, 16)
+        f.liseret:SetPoint("CENTER", f, "TOPLEFT", 42, -81.5)
+        f.nom = U.Txt(d, 8.5, U.CREME, 42, -80.5, 90, "CENTER")
         pcall(function() f.nom:SetDrawLayer("OVERLAY", 3) f.nom:SetWordWrap(false) end)
         f:SetScript("OnEnter", function(self)
             local e = self.boss
@@ -190,13 +190,13 @@ local function Creer()
     for i = 1, n do
         local q = MHH_MISSIONS[i]
         local f = CreateFrame("Frame", nil, S)
-        f:SetSize(28, 28)
+        f:SetSize(24, 24)
         f:SetPoint("BOTTOM", S, "TOPLEFT", 334 + (i - (n + 1) / 2) * 42, -284)
         f:EnableMouse(true)
-        U.Aplat(f, 3, -2, 28, 26, 0.06, 0.03, 0.01, 0.45, "BACKGROUND") -- ombre sur le mur
-        f.bord = U.Aplat(f, 0, 0, 28, 28, 0.45, 0.29, 0.14, 1, "ARTWORK", 0)
-        f.papier = U.Image(f, 1, -1, 26, 26, T .. "Vignettes\\parchemin.tga", "ARTWORK", 1)
-        f.img = U.Image(f, 2, -2, 24, 24, T .. "Missions\\" .. q.id .. ".tga", "ARTWORK", 2)
+        U.Aplat(f, 3, -2, 24, 22, 0.06, 0.03, 0.01, 0.45, "BACKGROUND") -- ombre sur le mur
+        f.bord = U.Aplat(f, 0, 0, 24, 24, 0.45, 0.29, 0.14, 1, "ARTWORK", 0)
+        f.papier = U.Image(f, 1, -1, 22, 22, T .. "Vignettes\\parchemin.tga", "ARTWORK", 1)
+        f.img = U.Image(f, 2, -2, 20, 20, T .. "Missions\\" .. q.id .. ".tga", "ARTWORK", 2)
         f:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             if self.date then
@@ -237,7 +237,7 @@ Rafraichir = function()
             f.marque:SetTexture(T .. "Trophees\\" .. (objet or "marque") .. ".tga")
             f.marque:SetSize(objet and 78 or 58, objet and 78 or 58)
             f.marque:ClearAllPoints()
-            f.marque:SetPoint("CENTER", f, "CENTER", 0, objet and 6 or 3)
+            f.marque:SetPoint("CENTER", f, "CENTER", 0, objet and 0 or 2)
         end
     end
     local faites = DB() and DB().missions or {}
