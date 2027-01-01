@@ -33,6 +33,21 @@ local MARQUES = {
     [646] = "smite", ["Mr. Smite"] = "smite", ["M. Smite"] = "smite", ["Monsieur Smite"] = "smite",
     [639] = "vancleef", ["Edwin VanCleef"] = "vancleef",
     [645] = "cuistot", ["Cookie"] = "cuistot", ["Cuistot"] = "cuistot",
+    -- Donjon d'Ombrecroc
+    [3886] = "tranchegriffe", ["Razorclaw the Butcher"] = "tranchegriffe", ["Tranchegriffe le Boucher"] = "tranchegriffe",
+    [3887] = "argelaine", ["Baron Silverlaine"] = "argelaine", ["Baron d'Argelaine"] = "argelaine",
+    [4278] = "printeval", ["Commander Springvale"] = "printeval", ["Commandant Printeval"] = "printeval",
+    [4279] = "odo", ["Odo the Blindwatcher"] = "odo", ["Odo l'Aveugle"] = "odo",
+    [4274] = "fenrus", ["Fenrus the Devourer"] = "fenrus", ["Fenrus le Dévoreur"] = "fenrus",
+    [4275] = "arugal", ["Archmage Arugal"] = "arugal", ["Archimage Arugal"] = "arugal",
+    -- Monastère écarlate
+    [3983] = "vishas", ["Interrogator Vishas"] = "vishas", ["Interrogateur Vishas"] = "vishas",
+    [4543] = "thalnos", ["Bloodmage Thalnos"] = "thalnos", ["Mage de sang Thalnos"] = "thalnos",
+    [3974] = "loksey", ["Houndmaster Loksey"] = "loksey", ["Maître-chien Loksey"] = "loksey",
+    [6487] = "doan", ["Arcanist Doan"] = "doan", ["Arcaniste Doan"] = "doan",
+    [3975] = "herod", ["Herod"] = "herod", ["Hérode"] = "herod",
+    [3976] = "mograine", ["Scarlet Commander Mograine"] = "mograine", ["Commandant écarlate Mograine"] = "mograine",
+    [3977] = "mograine", ["High Inquisitor Whitemane"] = "mograine", ["Grand Inquisiteur Blanchetête"] = "mograine",
 }
 
 local exemple
@@ -241,12 +256,23 @@ function MHH_OuvrirTrophees(test)
     if not DB() then return end
     exemple = nil
     if test then
-        local function B(nom, lieu, kills, record, parfaits, k)
-            return { nom = nom, lieu = lieu, kills = kills, record = record, parfaits = parfaits, premiere = 1767200000 + k }
+        local function B(nom, lieu, kills, record, parfaits, k, npc)
+            return { nom = nom, npc = npc, lieu = lieu, kills = kills, record = record, parfaits = parfaits, premiere = 1767200000 + k }
         end
         exemple = { B("Rhahk'Zor", "Les Mortemines", 3, 48, 3, 1), B("Sneed", "Les Mortemines", 2, 72, 0, 2),
             B("Gilnid", "Les Mortemines", 2, 55, 1, 3), B("M. Smite", "Les Mortemines", 2, 90, 0, 4), B("Edwin VanCleef", "Les Mortemines", 3, 134, 1, 5),
-            B("Archimage Arugal", "Donjon d'Ombrecroc", 1, 98, 0, 6), B("Herod", "Monastère écarlate", 1, 55, 1, 7) }
+            B("Tranchegriffe", "Donjon d'Ombrecroc", 1, 48, 0, 6, 3886),
+            B("Baron d'Argelaine", "Donjon d'Ombrecroc", 2, 55, 1, 7, 3887),
+            B("Printeval", "Donjon d'Ombrecroc", 3, 62, 0, 8, 4278),
+            B("Odo l'Aveugle", "Donjon d'Ombrecroc", 1, 69, 1, 9, 4279),
+            B("Fenrus", "Donjon d'Ombrecroc", 2, 76, 0, 10, 4274),
+            B("Archimage Arugal", "Donjon d'Ombrecroc", 3, 83, 1, 11, 4275),
+            B("Vishas", "Monastère écarlate", 1, 90, 0, 12, 3983),
+            B("Thalnos", "Monastère écarlate", 2, 97, 1, 13, 4543),
+            B("Loksey", "Monastère écarlate", 3, 104, 0, 14, 3974),
+            B("Doan", "Monastère écarlate", 1, 111, 1, 15, 6487),
+            B("Herod", "Monastère écarlate", 2, 118, 0, 16, 3975),
+            B("Mograine", "Monastère écarlate", 3, 125, 1, 17, 3976) }
     end
     if not W then Creer() end
     page = 1
