@@ -106,6 +106,22 @@ end
 -- ================= LA PIÈCE =================
 -- positions relevées sur l'image, dans un repère de 640 x 400
 local PLAQUES = { { 225.5, 127 }, { 328, 127 }, { 431.5, 127 }, { 274.5, 213.5 }, { 377, 213.5 } }
+-- Ce qui vit sur certains trophées. Positions depuis le centre du cercle.
+--   lueur : image additive qui respire ; grains : sources de feux follets ;
+--   vapeur : sources de fumée ; eclats : reflets brefs sur le métal
+local EFFETS = {
+    thalnos = { lueur = { 0.30, 0.95, 1.5 }, grains = { { -6.2, -1 }, { 7.3, -2 } }, teinte = { 0.30, 0.68, 1 } },
+    arugal = { lueur = { 0.20, 0.80, 1.1 }, grains = { { 5, -18 }, { 9, -20 } }, teinte = { 0.80, 0.38, 1 } },
+    gilnid = { lueur = { 0.05, 0.45, 0.7 } },
+    cuistot = { vapeur = { { -5, -9 }, { 4, -10 } } },
+    vancleef = { eclats = { { -17.5, -22 }, { 17, -22 } } },
+    mograine = { eclats = { { 18, -21 }, { -11, -15 } } },
+    herod = { eclats = { { 2.5, -22 }, { 21, -5 } } },
+    sneed = { eclats = { { -14, -15 }, { 13, -12 } } },
+    tranchegriffe = { eclats = { { 9, -3 } } },
+    argelaine = { eclats = { { -10, -19 } } },
+    printeval = { eclats = { { -0.5, -13 } } },
+}
 local W, page = nil, 1
 local Rafraichir
 
@@ -195,6 +211,52 @@ local function Creer()
         end
     end)
 
+    -- Les trophées eux-mêmes
+    local function Animer(f, rang)
+        local e = f.effet
+        if not e then return end
+        if e.lueur then
+            local a, b, v = e.lueur[1], e.lueur[2], e.lueur[3]
+            f.lueur:SetAlpha(a + (b - a) * (0.75 * Bruit(age * v, rang * 17) + 0.25 * Bruit(age * v * 4, rang * 29)))
+        end
+        local sources = e.grains or e.vapeur
+        if sources then
+            for i, g in ipairs(f.grains) do
+                local s = sources[i % #sources + 1]
+                local k = (age * (e.vapeur and 0.22 or 0.38) + i * 0.27) % 1
+                local x = s[1] + math.sin(k * 5 + i * 2) * (e.vapeur and 3 or 1.8)
+                g:ClearAllPoints()
+                g:SetPoint("CENTER", f, "CENTER", x, -s[2] + k * (e.vapeur and 17 or 15))
+                if e.vapeur then
+                    g:SetSize(7 + 11 * k, 7 + 11 * k)
+                    g:SetVertexColor(0.86, 0.82, 0.76, 0.26 * math.sin(k * math.pi))
+                else
+                    g:SetSize(4.5 - 2.5 * k, 4.5 - 2.5 * k)
+                    g:SetVertexColor(e.teinte[1], e.teinte[2], e.teinte[3], 0.85 * math.sin(k * math.pi))
+                end
+            end
+        end
+        if e.eclats then
+            local p = (age + rang * 2.3) / 6.5 -- un reflet toutes les 6 secondes environ
+            local k = (p - math.floor(p)) * 6.5 / 0.75
+            if k < 1 then
+                local s = e.eclats[math.floor(p) % #e.eclats + 1]
+                local force = math.sin(k * math.pi)
+                f.eclat:ClearAllPoints()
+                f.eclat:SetPoint("CENTER", f, "CENTER", s[1], -s[2])
+                f.eclat:SetSize(8 + 14 * force, 8 + 14 * force)
+                f.eclat:SetAlpha(0.9 * force)
+            else
+                f.eclat:SetAlpha(0)
+            end
+        end
+    end
+    S:HookScript("OnUpdate", function()
+        for rang, f in ipairs(W.plaques or {}) do
+            if f.boss then Animer(f, rang) end
+        end
+    end)
+
     -- le nom du lieu, sur la poutre
     W.lieu = U.Txt(S, 15, U.CREME, 340, -44, 300, "CENTER")
     pcall(function() W.lieu:SetWordWrap(false) end)
@@ -218,6 +280,18 @@ local function Creer()
         f.anneau:SetSize(92, 92)
         f.anneau:SetPoint("CENTER")
         f.marque = d:CreateTexture(nil, "OVERLAY", nil, 0) -- devant l'anneau
+        f.lueur = d:CreateTexture(nil, "OVERLAY", nil, 1)
+        f.lueur:SetBlendMode("ADD")
+        f.lueur:SetSize(78, 78)
+        f.lueur:SetPoint("CENTER")
+        f.grains = {}
+        for k = 1, 4 do
+            f.grains[k] = d:CreateTexture(nil, "OVERLAY", nil, 1)
+            f.grains[k]:SetTexture(T .. "Carte\\halo.tga")
+        end
+        f.eclat = d:CreateTexture(nil, "OVERLAY", nil, 1)
+        f.eclat:SetTexture(T .. "Trophees\\eclat.tga")
+        f.eclat:SetBlendMode("ADD")
         f.liseret = d:CreateTexture(nil, "OVERLAY", nil, 2) -- étiquette de métal
         f.liseret:SetSize(100, 16)
         f.liseret:SetPoint("CENTER", f, "TOPLEFT", 42, -81.5)
@@ -293,6 +367,15 @@ Rafraichir = function()
             f.nom:SetText(e.nom)
             local objet = MARQUES[e.npc or 0] or MARQUES[e.nom]
             f.marque:SetTexture(T .. "Trophees\\" .. (objet or "marque") .. ".tga")
+            local effet = EFFETS[objet or ""]
+            f.effet = effet
+            f.lueur:SetShown(effet ~= nil and effet.lueur ~= nil)
+            if effet and effet.lueur then f.lueur:SetTexture(T .. "Trophees\\" .. objet .. "_lueur.tga") end
+            for _, g in ipairs(f.grains) do
+                g:SetShown(effet ~= nil and (effet.grains or effet.vapeur) ~= nil)
+                g:SetBlendMode(effet and effet.vapeur and "BLEND" or "ADD")
+            end
+            f.eclat:SetShown(effet ~= nil and effet.eclats ~= nil)
             f.marque:SetSize(objet and 78 or 58, objet and 78 or 58)
             f.marque:ClearAllPoints()
             f.marque:SetPoint("CENTER", f, "CENTER", 0, objet and 0 or 2)
