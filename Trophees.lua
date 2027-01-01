@@ -23,13 +23,15 @@ if MH_TEXTES and MH_TEXTES.en then
     end
 end
 
--- Marque gravée au fer sur la plaque : une image de Textures/Trophees par
--- boss (nom ou numéro du PNJ relevé par Boss.lua), sinon le crâne commun.
+-- Ce qui est accroché à la plaque : un objet pris sur le boss (une image de
+-- Textures/Trophees, par nom ou numéro du PNJ relevé par Boss.lua), sinon le
+-- crâne commun, gravé au fer.
 -- (Les têtes 3D ont été essayées : ce client montre le mauvais personnage.)
 local MARQUES = {
     [644] = "rhahkzor", ["Rhahk'Zor"] = "rhahkzor", [643] = "sneed", ["Sneed"] = "sneed",
     [1763] = "gilnid", ["Gilnid"] = "gilnid",
     [646] = "smite", ["Mr. Smite"] = "smite", ["M. Smite"] = "smite", ["Monsieur Smite"] = "smite",
+    [639] = "vancleef", ["Edwin VanCleef"] = "vancleef",
     [645] = "cuistot", ["Cookie"] = "cuistot", ["Cuistot"] = "cuistot",
 }
 
@@ -134,9 +136,6 @@ local function Creer()
         f:SetSize(84, 84)
         f:SetPoint("CENTER", S, "TOPLEFT", p[1], -p[2])
         f:EnableMouse(true)
-        f.marque = f:CreateTexture(nil, "ARTWORK")
-        f.marque:SetSize(61, 61)
-        f.marque:SetPoint("CENTER", 0, 3)
         -- anneau et étiquette passent devant
         local d = CreateFrame("Frame", nil, f)
         d:SetAllPoints()
@@ -146,6 +145,7 @@ local function Creer()
         f.anneau:SetTexture(T .. "Couronnes\\anneau.tga")
         f.anneau:SetSize(92, 92)
         f.anneau:SetPoint("CENTER")
+        f.marque = d:CreateTexture(nil, "OVERLAY", nil, 0) -- devant l'anneau
         f.liseret = U.Aplat(d, -5, -69, 94, 14, 0.78, 0.62, 0.30, 1, "OVERLAY", 1)
         U.Aplat(d, -4, -70, 92, 12, 0.13, 0.07, 0.03, 1, "OVERLAY", 2)
         f.nom = U.Txt(d, 8.5, U.CREME, 42, -76, 90, "CENTER")
@@ -217,7 +217,11 @@ Rafraichir = function()
             f.anneau:SetVertexColor(c[1], c[2], c[3], 1)
             f.liseret:SetColorTexture(c[1], c[2], c[3], 1)
             f.nom:SetText(e.nom)
-            f.marque:SetTexture(T .. "Trophees\\" .. (MARQUES[e.npc or 0] or MARQUES[e.nom] or "marque") .. ".tga")
+            local objet = MARQUES[e.npc or 0] or MARQUES[e.nom]
+            f.marque:SetTexture(T .. "Trophees\\" .. (objet or "marque") .. ".tga")
+            f.marque:SetSize(objet and 78 or 58, objet and 78 or 58)
+            f.marque:ClearAllPoints()
+            f.marque:SetPoint("CENTER", f, "CENTER", 0, objet and 6 or 3)
         end
     end
     local faites = DB() and DB().missions or {}

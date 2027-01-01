@@ -1,6 +1,6 @@
 # MHHunt 0.13.0 — « La salle des trophées »
 
-- Salle des trophées (`/mhtrophees`, page Boss ou refuge) : une plaque par boss vaincu, donjon par donjon ; plaque dorée s'il est tombé sans aucune mort
+- Salle des trophées (`/mhtrophees`, page Boss ou refuge) : une plaque par boss vaincu, donjon par donjon, avec un objet pris sur lui pour les Mortemines ; plaque dorée s'il est tombé sans aucune mort
 - Les récompenses de missions s'exposent sur l'étagère
 - Missions refaites : trois au choix chaque jour, selon ton niveau et ta faction, sans ordre imposé. Aux dossiers du camp s'ajoutent sept missions souples (une région, contre la montre, sans une égratignure…). Tes missions accomplies sont gardées
 - Quatre succès de boss
