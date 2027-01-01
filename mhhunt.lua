@@ -8184,13 +8184,6 @@ local function PortraitMission(img, embleme, verrou)
     img:SetTexture(verrou and "Interface\\AddOns\\MHHunt\\Textures\\Specimens\\inconnu.tga"
         or ("Interface\\AddOns\\MHHunt\\Textures\\Missions\\" .. embleme .. ".tga"))
 end
-local function TexteEncre(fs)
-    -- police du jeu : la nôtre s'espace de travers en petit ("D urotar")
-    pcall(fs.SetFont, fs, "Fonts\\FRIZQT__.TTF", 11.5, "")
-    pcall(fs.SetSpacing, fs, 1)
-    fs:SetTextColor(0.11, 0.06, 0.02)
-    fs:SetShadowOffset(0, 0)
-end
 local function BoutonQuete(btn)
     Aplat(btn, 0, 0, 130, 18, 0.72, 0.56, 0.28, 1, "BACKGROUND")
     Aplat(btn, 1, -1, 128, 16, 0.28, 0.16, 0.07, 1, "BORDER")
@@ -8212,11 +8205,7 @@ for i = 1, 3 do
     t:SetPoint("LEFT", c, "TOPLEFT", 14, -16)
     local s = c:CreateFontString(nil, "OVERLAY", "MHHFontHighlightSmall")
     s:SetPoint("RIGHT", c, "TOPRIGHT", -14, -16)
-    local corps = c:CreateFontString(nil, "OVERLAY", "MHHFontHighlightSmall")
-    corps:SetPoint("TOPLEFT", 84, -35)
-    corps:SetWidth(410)
-    corps:SetJustifyH("LEFT")
-    TexteEncre(corps)
+    local corps = MHH_FicheMission(c, 92, 404) -- Decor.lua
     -- Bouton « Accepter » : une mission déverrouillée doit être acceptée
     -- pour que ses prises comptent — l'intention du chasseur, pas le hasard.
     -- Il PREND LA PLACE du statut (pas de « DISPONIBLE » redondant) : aucun
@@ -8273,11 +8262,7 @@ local rumeurTitre = rumeur:CreateFontString(nil, "OVERLAY", "MHHFontHighlightSma
 rumeurTitre:SetPoint("LEFT", rumeur, "TOPLEFT", 14, -16)
 local rumeurEtat = rumeur:CreateFontString(nil, "OVERLAY", "MHHFontHighlightSmall")
 rumeurEtat:SetPoint("RIGHT", rumeur, "TOPRIGHT", -14, -16)
-local rumeurCorps = rumeur:CreateFontString(nil, "OVERLAY", "MHHFontHighlightSmall")
-rumeurCorps:SetPoint("TOPLEFT", 84, -35)
-rumeurCorps:SetWidth(410)
-rumeurCorps:SetJustifyH("LEFT")
-TexteEncre(rumeurCorps)
+local rumeurCorps = MHH_FicheMission(rumeur, 92, 404)
 local rumeurBtn = CreateFrame("Button", nil, rumeur)
 rumeurBtn:SetPoint("TOPRIGHT", rumeur, "TOPRIGHT", -8, -7)
 rumeurBtn:SetSize(130, 18)
@@ -8301,7 +8286,7 @@ missionsContenu:SetHeight(yMission)
 local function EmpilerMissions()
     local y = 0
     local function Placer(carte, corps, mini)
-        local h = math.max(mini, math.ceil(corps:GetStringHeight() or 0) + 47)
+        local h = math.max(mini, corps.Hauteur() + 14)
         carte:SetHeight(h)
         carte:ClearAllPoints()
         carte:SetPoint("TOPLEFT", missionsContenu, "TOPLEFT", 0, -y)
@@ -8337,8 +8322,6 @@ MHH_RaffraichirMissions = function()
         end
         local niv = q.cible and MHH_NiveauDe(q.cible) or 0
         ui.etoiles(q.etoiles or (niv > 0 and math.min(5, math.ceil(niv / 12))) or 2)
-        -- Aération : condition météo et récompense ont chacune leur ligne
-        local cond = (q.condition and q.condition ~= "") and ("\n|cffd9b56a" .. q.condition .. "|r") or ""
         -- Condition météo vérifiable : affichage en direct (client Forever)
         local meteoTxt = ""
         if q.meteo then
@@ -8350,23 +8333,23 @@ MHH_RaffraichirMissions = function()
                         L("C'est LE moment : ") .. nomMeteo .. L(" — en piste, chasseur !"),
                         nomMeteo .. L(" tombe à point nommé — le gibier ne devrait pas tarder."),
                     }
-                    meteoTxt = "\n\n|cffa0ff50" .. saveursReunies[math.random(#saveursReunies)] .. "|r"
+                    meteoTxt = "\n|cffa0ff50" .. saveursReunies[math.random(#saveursReunies)] .. "|r"
                 else
                     local saveursAttente = {
                         L("Elle rôde sous une autre météo — le ciel, en ce moment : ") .. nomMeteo,
                         L("Pas encore : le ciel montre ") .. nomMeteo .. L(", la traque attendra."),
                         L("Le carnet dit qu'elle paraît sous certains cieux. Ici, pour l'instant : ") .. nomMeteo,
                     }
-                    meteoTxt = "\n\n|cff7fb2ff" .. saveursAttente[math.random(#saveursAttente)] .. "|r"
+                    meteoTxt = "\n|cff7fb2ff" .. saveursAttente[math.random(#saveursAttente)] .. "|r"
                 end
             else
-                meteoTxt = "\n\n|cff888888Le ciel ne se lit pas d'ici — guette-le sur place|r"
+                meteoTxt = "\n|cff888888Le ciel ne se lit pas d'ici — guette-le sur place|r"
             end
         end
-        ui.corps:SetText(Encre("|cffd9b56a« " .. q.citation .. " »|r\n\n"
-            .. L("Objectif : |cffffff00") .. MHH_ObjectifMission(o) .. "|r" .. (q.zone and (" (" .. q.zone .. ")") or "") .. cond
-            .. meteoTxt
-            .. "\n\n|cffffd100+" .. q.points .. L(" points|r |cffc9a24a(") .. (q.recompense or L("Prime du tableau")) .. ")|r"))
+        ui.corps.Remplir({ objectif = MHH_ObjectifMission(o), lieu = q.zone,
+            indice = Encre(((q.condition or "") .. meteoTxt):gsub("^\n", "")),
+            points = q.points, cadeau = q.recompense or L("Prime du tableau"),
+            citation = "« " .. q.citation .. " »" })
         -- bandeau et papier selon l'état de la mission
         if faite then ui.bande:SetColorTexture(0.20, 0.33, 0.17, 1)
         elseif acceptee then ui.bande:SetColorTexture(0.55, 0.17, 0.10, 1)
@@ -8392,9 +8375,8 @@ MHH_RaffraichirMissions = function()
             rumeurEtat:SetText("")
             rumeurBtn:Show()
         end
-        rumeurCorps:SetText(Encre("|cffb97aff« " .. m.citation .. " »|r\n\n"
-            .. L("Objectif : |cffffff00") .. m.objectif .. "|r\n\n"
-            .. "|cffffd100+" .. m.points .. L(" points|r |cffc9a24a(") .. m.recompense .. ")|r"))
+        rumeurCorps.Remplir({ objectif = m.objectif, points = m.points, cadeau = m.recompense,
+            citation = "« " .. m.citation .. " »", violet = true })
     else
         rumeurTitre:SetText("|cffe6d2f5RUMEUR DE GUILDE|r")
         PortraitMission(rumeurIcone, "rumeur")
@@ -8410,12 +8392,12 @@ MHH_RaffraichirMissions = function()
             end
         end
         if toutesFaites then
-            rumeurCorps:SetText(Encre(L("|cffb97affToutes les rumeurs ont été élucidées — la guilde applaudit, chasseur.|r")))
+            rumeurCorps.Remplir({ violet = true, citation = Encre(L("|cffb97affToutes les rumeurs ont été élucidées — la guilde applaudit, chasseur.|r")) })
         elseif rangMin and idxRang < rangMin then
-            rumeurCorps:SetText(Encre(L("|cffb97affDes chasses étranges courent les tavernes… mais la guilde ne murmure qu'aux rangs élevés.|r Rang requis : |cffffff00")
-                .. MHH_RANGS[rangMin].nom .. "|r"))
+            rumeurCorps.Remplir({ violet = true, citation = Encre(L("|cffb97affDes chasses étranges courent les tavernes… mais la guilde ne murmure qu'aux rangs élevés.|r Rang requis : |cffffff00")
+                .. MHH_RANGS[rangMin].nom .. "|r") })
         else
-            rumeurCorps:SetText(Encre(L("|cffb97affAucune rumeur aujourd'hui — la guilde murmure à sa manière, revenez demain.|r")))
+            rumeurCorps.Remplir({ violet = true, citation = Encre(L("|cffb97affAucune rumeur aujourd'hui — la guilde murmure à sa manière, revenez demain.|r")) })
         end
     end
     EmpilerMissions()

@@ -10,6 +10,9 @@ if MH_TEXTES and MH_TEXTES.en then
     for fr, en in pairs({
         ["Trois missions au tableau chaque jour, choisies pour ton niveau. Prends celle qui te tente."] = "Three quests on the board every day, picked for your level. Take whichever you like.",
         ["Abandonner"] = "Give up",
+        ["OBJECTIF"] = "OBJECTIVE",
+        ["INDICE"] = "HINT",
+        ["RÉCOMPENSE"] = "REWARD",
         ["Mission abandonnée : "] = "Quest given up: ",
         ["Avancement : "] = "Progress: ",
         ["Le camp Nesingwary"] = "The Nesingwary camp",

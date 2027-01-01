@@ -69,3 +69,98 @@ function MHH_Titre(parent, relatif, y, largeur, hauteur)
     t:SetPoint("TOP", relatif, "TOP", 0, y)
     return t
 end
+
+-- ================= FICHE DE MISSION =================
+-- Le texte d'une carte de mission, rangé comme sur une fiche de quête :
+-- objectif, indice, récompense, puis la citation. Une ligne vide disparaît.
+--   fiche.Remplir({ objectif, lieu, indice, points, cadeau, citation, violet })
+--   fiche.Hauteur() : place prise sous le bandeau
+function MHH_FicheMission(c, x, largeur)
+    local COL = 82 -- largeur de la colonne des intitulés
+    local function Texte(genre, taille, r, g, b, l)
+        local fs = c:CreateFontString(nil, "OVERLAY", "MHHFontHighlightSmall")
+        if genre == "titre" then
+            pcall(MHH_Police, fs, taille, "", "titre")
+        else
+            pcall(fs.SetFont, fs, "Fonts\\FRIZQT__.TTF", taille, "")
+            pcall(fs.SetSpacing, fs, 1)
+        end
+        fs:SetTextColor(r, g, b)
+        fs:SetShadowOffset(0, 0)
+        fs:SetJustifyH("LEFT")
+        fs:SetWidth(l)
+        return fs
+    end
+    local function Trait(h, r, g, b, a, n)
+        local tr = c:CreateTexture(nil, "ARTWORK", nil, n or 0)
+        tr:SetSize(largeur, h)
+        tr:SetColorTexture(r, g, b, a)
+        return tr
+    end
+    local function Ligne(genre, taille, r, g, b)
+        return { nom = Texte("titre", 9.5, 0.45, 0.29, 0.11, COL), val = Texte(genre, taille, r, g, b, largeur - COL - 4) }
+    end
+    local but = Ligne("titre", 14, 0.50, 0.08, 0.03)
+    local lieu = Texte("texte", 11.5, 0.11, 0.06, 0.02, largeur - COL - 4)
+    local indice = Ligne("texte", 11.5, 0.11, 0.06, 0.02)
+    local gain = Ligne("titre", 12.5, 0.11, 0.29, 0.07)
+    local cadeau = Texte("texte", 11.5, 0.11, 0.06, 0.02, 100)
+    local fond = Trait(22, 0.34, 0.20, 0.09, 0.17)
+    local haut, bas = Trait(1, 0.60, 0.42, 0.17, 0.75, 1), Trait(1, 0.60, 0.42, 0.17, 0.75, 1)
+    local mots = Texte("texte", 11, 0.42, 0.29, 0.14, largeur - 12)
+    local marge = Trait(1, 0.60, 0.42, 0.17, 0.75, 1)
+    marge:SetWidth(2)
+
+    local total = 0
+    local fiche = {}
+    function fiche.Remplir(d)
+        local L = MHH_L or function(s) return s end
+        local y = -36
+        local function Poser(o, dx, dy, txt)
+            o:ClearAllPoints()
+            o:SetPoint("TOPLEFT", c, "TOPLEFT", x + dx, y + dy)
+            if txt then o:SetText(txt) end
+            o:Show()
+        end
+        local function Haut(fs) return math.ceil(fs:GetStringHeight() or 12) end
+        for _, o in ipairs({ but.nom, but.val, lieu, indice.nom, indice.val, gain.nom, gain.val, cadeau,
+            fond, haut, bas, mots, marge }) do o:Hide() end
+        if d.objectif then
+            Poser(but.nom, 0, -3, L("OBJECTIF"))
+            Poser(but.val, COL, 0, d.objectif)
+            y = y - Haut(but.val) - 2
+            if d.lieu then
+                Poser(lieu, COL, 0, d.lieu)
+                y = y - Haut(lieu) - 1
+            end
+            y = y - 5
+        end
+        if d.indice and d.indice ~= "" then
+            Poser(indice.nom, 0, -1, L("INDICE"))
+            Poser(indice.val, COL, 0, d.indice)
+            y = y - Haut(indice.val) - 6
+        end
+        if d.points then
+            Poser(fond, -4, 0)
+            Poser(haut, -4, 0)
+            Poser(bas, -4, -21)
+            Poser(gain.nom, 0, -6, L("RÉCOMPENSE"))
+            Poser(gain.val, COL, -4, "+" .. d.points .. L(" points"))
+            local pris = math.ceil(gain.val:GetStringWidth() or 70) + 12
+            cadeau:SetWidth(largeur - COL - pris - 6)
+            pcall(cadeau.SetWordWrap, cadeau, false)
+            Poser(cadeau, COL + pris, -5, d.cadeau or "")
+            y = y - 29
+        end
+        if d.citation then
+            if d.violet then mots:SetTextColor(0.35, 0.16, 0.48) end
+            Poser(mots, 8, 0, d.citation)
+            marge:SetHeight(Haut(mots))
+            Poser(marge, 0, 0)
+            y = y - Haut(mots)
+        end
+        total = -y
+    end
+    function fiche.Hauteur() return total end
+    return fiche
+end

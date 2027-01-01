@@ -4,6 +4,7 @@
 - Les récompenses de missions s'exposent sur l'étagère
 - Missions refaites : trois au choix chaque jour, selon ton niveau et ta faction, sans ordre imposé. Aux dossiers du camp s'ajoutent sept missions souples (une région, contre la montre, sans une égratignure…). Tes missions accomplies sont gardées
 - Quatre succès de boss
+- Les fiches de mission se lisent d'un coup d'œil : objectif, indice, récompense, puis la citation
 - La vitrine de la page Guilde s'appelle « Derniers succès », et les morceaux prélevés sur les bêtes des « pièces », pour ne plus confondre avec les trophées
 - En-têtes de la page Boss : Gnomeregan, et un nouveau Donjon d'Ombrecroc
 - Aménagements des enclos repeints : feu, rochers, ossuaire, bannière, mare et totem
