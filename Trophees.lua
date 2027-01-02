@@ -380,11 +380,20 @@ local function Creer()
         W.plaques[i] = f
     end
 
-    -- l'étagère : un souvenir par mission accomplie
+    -- l'étagère : un souvenir par mission accomplie, huit à la fois
     W.souvenirs = {}
     local n = math.min(8, #(MHH_MISSIONS or {}))
+    W.rayon = 1
+    local function Rayon(pas)
+        local total = math.ceil(#MHH_MISSIONS / 8)
+        W.rayon = (W.rayon - 1 + pas) % total + 1
+        Rafraichir()
+    end
+    if #(MHH_MISSIONS or {}) > 8 then
+        U.Bouton(S, 140, -262, 18, 18, "<", function() Rayon(-1) end)
+        U.Bouton(S, 510, -262, 18, 18, ">", function() Rayon(1) end)
+    end
     for i = 1, n do
-        local q = MHH_MISSIONS[i]
         local f = CreateFrame("Frame", nil, S)
         f:SetSize(26, 26)
         f:SetPoint("BOTTOM", S, "TOPLEFT", 334 + (i - (n + 1) / 2) * 42, -285.5)
@@ -392,13 +401,14 @@ local function Creer()
         local survol = f:CreateTexture(nil, "HIGHLIGHT")
         survol:SetAllPoints()
         survol:SetColorTexture(1, 0.85, 0.5, 0.16)
-        f:SetScript("OnMouseUp", function(self) Voir(q, self.date) end)
+        f:SetScript("OnMouseUp", function(self) Voir(self.q, self.date) end)
         -- un petit cadre appuyé au mur : son ombre s'en décolle vers le pied
         f.cadre = U.Image(f, -9, 8, 48, 48, T .. "Trophees\\cadre_vignette.tga", "ARTWORK", 3)
         f.papier = U.Image(f, 2, -2, 22, 22, T .. "Vignettes\\parchemin.tga", "ARTWORK", 0)
-        f.img = U.Image(f, 3, -3, 20, 20, T .. "Missions\\" .. q.id .. ".tga", "ARTWORK", 1)
+        f.img = U.Image(f, 3, -3, 20, 20, T .. "Vignettes\\parchemin.tga", "ARTWORK", 1)
         f.dedans = U.Image(f, -9, 8, 48, 48, T .. "Trophees\\cadre_dedans.tga", "ARTWORK", 2)
         f:SetScript("OnEnter", function(self)
+            local q = self.q
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             if self.date then
                 GameTooltip:SetText(q.recompense or q.titre, 1, 0.82, 0.3)
@@ -412,7 +422,7 @@ local function Creer()
             GameTooltip:Show()
         end)
         f:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        W.souvenirs[i] = { f = f, id = q.id }
+        W.souvenirs[i] = { f = f }
     end
 end
 
@@ -459,7 +469,11 @@ Rafraichir = function()
     end
     local faites = DB() and DB().missions or {}
     for i, s in ipairs(W.souvenirs) do
-        local fait = faites[s.id] or (exemple and i <= 3 and "31/12/26") or nil
+        local q = MHH_MISSIONS[(W.rayon - 1) * 8 + i]
+        s.f.q = q
+        s.f:SetShown(q ~= nil)
+        if q then s.f.img:SetTexture(T .. "Missions\\" .. q.id .. ".tga") end
+        local fait = q and faites[q.id] or (exemple and i <= 3 and "31/12/26") or nil
         s.f.date = fait
         -- pas encore gagné : sa marque au fer sur la planche, rien d'autre
         for _, t in ipairs({ s.f.cadre, s.f.papier, s.f.dedans }) do t:SetShown(fait ~= nil) end

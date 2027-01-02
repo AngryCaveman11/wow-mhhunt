@@ -34,6 +34,67 @@ if MH_TEXTES and MH_TEXTES.en then
         ["Gros gibier"] = "Big game",
         ["Les petites proies nourrissent la marmite. Les grosses nourrissent la légende."] = "Small prey feeds the pot. Big prey feeds the legend.",
         ["Abats un rare de ton niveau ou plus."] = "Slay a rare of your level or higher.",
+        ["La patte d'Ursol'lok"] = "Ursol'lok's Paw",
+        ["Il y a un arbre à Orneval, griffé à trois hauteurs d'homme. J'ai levé la tête, et je suis rentrée."] = "There is a tree in Ashenvale, clawed at three times a man's height. I looked up, and I went home.",
+        ["Morceau d'écorce griffée"] = "Piece of clawed bark",
+        ["Une dent contre lui"] = "A Bone to Pick",
+        ["Il lui manque une dent. Trois chasseurs ont cru que ça le rendait moins dangereux. Ils sont trois à manquer, maintenant."] = "He is missing a tooth. Three hunters thought it made him less dangerous. Now those three are missing too.",
+        ["Plus vif que tout ce que tu as chassé jusqu'ici"] = "Quicker than anything you have hunted so far",
+        ["L'autre moitié du croc"] = "The other half of the fang",
+        ["Le saut de l'ancien"] = "The Elder's Leap",
+        ["Je l'ai vu sauter le ravin. Moi, j'ai fait le tour. Deux heures. Il m'attendait."] = "I saw him leap the ravine. I walked around. Two hours. He was waiting for me.",
+        ["Cherche-le en hauteur, jamais au fond des vallons"] = "Look for him up high, never down in the vales",
+        ["Caillou du bord du ravin"] = "Pebble from the ravine's edge",
+        ["Le roi des vents"] = "King of the Winds",
+        ["On ne tire pas sur une bête pareille. On la regarde passer. Et puis un jour, on tire."] = "You do not shoot a beast like that. You watch it go by. And then one day, you shoot.",
+        ["Surveille le ciel autant que le sentier"] = "Watch the sky as much as the trail",
+        ["Ramure polie par le vent"] = "Antlers polished by the wind",
+        ["Plus dur que le fer"] = "Harder Than Iron",
+        ["J'ai cassé deux lames et une amitié sur cette carapace. Prends une bonne arme, et viens seul."] = "I broke two blades and a friendship on that shell. Bring a good weapon, and come alone.",
+        ["La patience use mieux une carapace que la force"] = "Patience wears a shell down better than strength",
+        ["Écaille de la taille d'une assiette"] = "Scale the size of a plate",
+        ["L'ombre qui tourne"] = "The Circling Shadow",
+        ["Il tourne au-dessus de toi depuis ce matin. Je ne voulais rien dire."] = "It has been circling above you since this morning. I did not want to say anything.",
+        ["Une élite : ne monte pas seul si tu peux l'éviter"] = "An elite: do not go alone if you can help it",
+        ["Plume longue comme le bras"] = "Feather as long as your arm",
+        ["Le froid bleu"] = "The Blue Cold",
+        ["Ma barbe a gelé, mon fusil a gelé, et Barnil s'est tu. C'est dire."] = "My beard froze, my rifle froze, and Barnil went quiet. That says it all.",
+        ["Une élite : prends de quoi te réchauffer, et de la compagnie"] = "An elite: bring something warm, and some company",
+        ["Éclat de glace qui ne fond pas"] = "Shard of ice that never melts",
+        ["La montagne en colère"] = "The Angry Mountain",
+        ["Père dit qu'on ne chasse pas un volcan. Père n'a pas essayé."] = "Father says you cannot hunt a volcano. Father has not tried.",
+        ["Une élite : la terre fume là où il est passé"] = "An elite: the ground smokes where it has walked",
+        ["Braise qui refuse de s'éteindre"] = "Ember that refuses to die",
+        ["Le capitaine des Mortemines"] = "Captain of the Deadmines",
+        ["D'habitude je chasse à quatre pattes. Mais celui-là a volé mon cheval."] = "I usually hunt things on four legs. But this one stole my horse.",
+        ["Au bout de la mine, sur le pont de son navire"] = "At the end of the mine, on the deck of his ship",
+        ["Foulard rouge, un peu troué"] = "Red scarf, with a few holes",
+        ["Le maître des loups"] = "Master of Wolves",
+        ["Les worgs du bois fuient quelque chose. Quand les loups ont peur, c'est qu'il y a un homme derrière."] = "The worgs of the wood are running from something. When wolves are afraid, there is a man behind it.",
+        ["Tout en haut du donjon, là où la lumière reste allumée"] = "At the very top of the keep, where the light stays on",
+        ["Bougie de la plus haute tour"] = "Candle from the highest tower",
+        ["La pierre qui veille"] = "The Watching Stone",
+        ["Une statue, ça ne bouge pas. Alors pourquoi il y a des traces de pas ?"] = "A statue does not move. So why are there footprints?",
+        ["Derrière la dernière porte, il dort encore"] = "Behind the last door, it is still asleep",
+        ["Éclat de rune, encore tiède"] = "Rune shard, still warm",
+        ["Sa Majesté des braises"] = "His Ember Majesty",
+        ["Un empereur, c'est un gros gibier comme un autre. Il a juste plus de gardes."] = "An emperor is big game like any other. He just has more guards.",
+        ["Sur son trône, au plus profond de la cité"] = "On his throne, in the deepest part of the city",
+        ["Clou du trône impérial"] = "Nail from the imperial throne",
+        ["LA GRANDE CHASSE"] = "THE GREAT HUNT",
+        ["Étape 1 sur 3 — la piste"] = "Step 1 of 3 — the trail",
+        ["Étape 2 sur 3 — la bande"] = "Step 2 of 3 — the pack",
+        ["Étape 3 sur 3 — la bête"] = "Step 3 of 3 — the beast",
+        ["Abats un rare pour trouver sa piste, dans cette région : "] = "Slay a rare to find its trail, in this region: ",
+        ["Réussis trois chasses pour la priver de ses alliés"] = "Complete three hunts to strip it of its allies",
+        ["La piste est chaude. Abats : "] = "The trail is hot. Slay: ",
+        ["Une élite : viens à plusieurs si tu peux"] = "An elite: bring friends if you can",
+        ["La proie se dévoile à la dernière étape"] = "The prey is revealed at the last step",
+        ["Prime de la semaine"] = "Bounty of the week",
+        ["Une par semaine, pas plus. Les légendes, ça se mérite, et ça se digère."] = "One a week, no more. Legends have to be earned, and digested.",
+        ["Ramenée. Le camp en parlera jusqu'à la prochaine. Reviens la semaine prochaine."] = "Brought back. The camp will talk about it until the next one. Come back next week.",
+        ["Grande chasse accomplie"] = "Great hunt complete",
+        ["Grande chasse, étape franchie : "] = "Great hunt, step cleared: ",
         ["DÉFI"] = "CHALLENGE",
         [" — relevé !"] = " — done!",
         [" — manqué"] = " — missed",
@@ -76,7 +137,8 @@ local CAMP = {
 }
 -- camp de chaque dossier (rien = les deux)
 local DOSSIER_CAMP = { premier_croc = "Horde", rateau_plateau = "Horde", crocs_crepuscule = "Horde",
-    seigneur_criniere = "Horde", ombre_de_lorne = "Alliance", faux_mecanique = "Alliance" }
+    seigneur_criniere = "Horde", ombre_de_lorne = "Alliance", faux_mecanique = "Alliance",
+    masque_vancleef = "Alliance", lune_arugal = "Horde" }
 
 local function Niveau() return UnitLevel and UnitLevel("player") or 1 end
 local function Faction()
@@ -101,6 +163,60 @@ local function Region()
     end
     return #choix > 0 and choix[math.random(#choix)] or nil
 end
+
+-- ================= LA SUITE DES DOSSIERS =================
+-- Les quatre derniers visent un boss de donjon : npc est son numéro, niveau
+-- celui à partir duquel (à trois près) la mission peut sortir.
+for _, q in ipairs({
+    { id = "patte_ursollok", titre = L("La patte d'Ursol'lok"), pnj = "Ajeck Roundact",
+      citation = L("Il y a un arbre à Orneval, griffé à trois hauteurs d'homme. J'ai levé la tête, et je suis rentrée."),
+      cible = "Ursol'lok", zone = "Orneval",
+      points = 110, recompense = L("Morceau d'écorce griffée"), },
+    { id = "croc_brechedent", titre = L("Une dent contre lui"), pnj = "Hemet Nesingwary Jr.",
+      citation = L("Il lui manque une dent. Trois chasseurs ont cru que ça le rendait moins dangereux. Ils sont trois à manquer, maintenant."),
+      cible = "Brèchedent", zone = "Terres ingrates", condition = L("Plus vif que tout ce que tu as chassé jusqu'ici"),
+      points = 125, recompense = L("L'autre moitié du croc"), },
+    { id = "saute_falaise", titre = L("Le saut de l'ancien"), pnj = "Barnil Stonepot",
+      citation = L("Je l'ai vu sauter le ravin. Moi, j'ai fait le tour. Deux heures. Il m'attendait."),
+      cible = "Vieux Saute-falaise", zone = "Les Hinterlands", condition = L("Cherche-le en hauteur, jamais au fond des vallons"),
+      points = 140, recompense = L("Caillou du bord du ravin"), },
+    { id = "bois_antilos", titre = L("Le roi des vents"), pnj = "Ajeck Roundact",
+      citation = L("On ne tire pas sur une bête pareille. On la regarde passer. Et puis un jour, on tire."),
+      cible = "Antilos", zone = "Azshara", condition = L("Surveille le ciel autant que le sentier"),
+      points = 170, recompense = L("Ramure polie par le vent"), },
+    { id = "carapace_dosdefer", titre = L("Plus dur que le fer"), pnj = "Hemet Nesingwary",
+      citation = L("J'ai cassé deux lames et une amitié sur cette carapace. Prends une bonne arme, et viens seul."),
+      cible = "Dos-de-fer", zone = "Les Hinterlands", condition = L("La patience use mieux une carapace que la force"),
+      points = 170, recompense = L("Écaille de la taille d'une assiette"), },
+    { id = "ailes_zaricotl", titre = L("L'ombre qui tourne"), pnj = "Barnil Stonepot",
+      citation = L("Il tourne au-dessus de toi depuis ce matin. Je ne voulais rien dire."),
+      cible = "Zaricotl", zone = "Terres ingrates", condition = L("Une élite : ne monte pas seul si tu peux l'éviter"),
+      points = 200, recompense = L("Plume longue comme le bras"), },
+    { id = "glace_azurous", titre = L("Le froid bleu"), pnj = "Hemet Nesingwary",
+      citation = L("Ma barbe a gelé, mon fusil a gelé, et Barnil s'est tu. C'est dire."),
+      cible = "Azurous", zone = "Berceau-de-l'Hiver", condition = L("Une élite : prends de quoi te réchauffer, et de la compagnie"),
+      points = 230, recompense = L("Éclat de glace qui ne fond pas"), },
+    { id = "braise_volchan", titre = L("La montagne en colère"), pnj = "Hemet Nesingwary Jr.",
+      citation = L("Père dit qu'on ne chasse pas un volcan. Père n'a pas essayé."),
+      cible = "Volchan", zone = "Steppes Ardentes", condition = L("Une élite : la terre fume là où il est passé"),
+      points = 250, recompense = L("Braise qui refuse de s'éteindre"), },
+    { id = "masque_vancleef", titre = L("Le capitaine des Mortemines"), pnj = "Hemet Nesingwary Jr.",
+      citation = L("D'habitude je chasse à quatre pattes. Mais celui-là a volé mon cheval."),
+      cible = "Edwin VanCleef", zone = "Les Mortemines", condition = L("Au bout de la mine, sur le pont de son navire"),
+      points = 120, recompense = L("Foulard rouge, un peu troué"), boss = true, npc = 639, niveau = 18, etoiles = 2, },
+    { id = "lune_arugal", titre = L("Le maître des loups"), pnj = "Ajeck Roundact",
+      citation = L("Les worgs du bois fuient quelque chose. Quand les loups ont peur, c'est qu'il y a un homme derrière."),
+      cible = "Archimage Arugal", zone = "Donjon d'Ombrecroc", condition = L("Tout en haut du donjon, là où la lumière reste allumée"),
+      points = 140, recompense = L("Bougie de la plus haute tour"), boss = true, npc = 4275, noms = { ["Archmage Arugal"] = true }, niveau = 23, etoiles = 2, },
+    { id = "sceau_archaedas", titre = L("La pierre qui veille"), pnj = "Barnil Stonepot",
+      citation = L("Une statue, ça ne bouge pas. Alors pourquoi il y a des traces de pas ?"),
+      cible = "Archaedas", zone = "Uldaman", condition = L("Derrière la dernière porte, il dort encore"),
+      points = 180, recompense = L("Éclat de rune, encore tiède"), boss = true, npc = 2748, niveau = 44, etoiles = 4, },
+    { id = "marteau_thaurissan", titre = L("Sa Majesté des braises"), pnj = "Hemet Nesingwary",
+      citation = L("Un empereur, c'est un gros gibier comme un autre. Il a juste plus de gardes."),
+      cible = "Empereur Dagran Thaurissan", zone = "Profondeurs de Rochenoire", condition = L("Sur son trône, au plus profond de la cité"),
+      points = 240, recompense = L("Clou du trône impérial"), boss = true, npc = 9019, noms = { ["Emperor Dagran Thaurissan"] = true }, niveau = 57, etoiles = 5, },
+}) do MHH_MISSIONS[#MHH_MISSIONS + 1] = q end
 
 -- verifier(ctx, offre) : vrai si cette prise fait avancer la mission
 local SOUPLES = {
@@ -222,7 +338,7 @@ end
 local function Dossier(sauf)
     local d, n, choix = DB(), Niveau(), {}
     for _, q in ipairs(MHH_MISSIONS or {}) do
-        local niv = MHH_NiveauDe and MHH_NiveauDe(q.cible) or 0
+        local niv = q.niveau or MHH_NiveauDe and MHH_NiveauDe(q.cible) or 0
         if not d.missions[q.id] and not sauf[q.id] and niv <= n + 3 and Accessible(DOSSIER_CAMP[q.id], niv) then
             choix[#choix + 1] = { q = q, ecart = math.abs(n - niv) }
         end
@@ -313,6 +429,8 @@ function MHH_AvancerMission(nom, ctx)
             if q.souple then
                 local sur, r = pcall(q.verifier, ctx, o)
                 ok = sur and r
+            elseif q.boss then
+                ok = ctx.npc == q.npc or nom == q.cible or (q.noms and q.noms[nom])
             else
                 ok = MHH_MemeBete(q.cible, nom)
             end
@@ -342,4 +460,68 @@ function MHH_AvancerMission(nom, ctx)
             return q, nil, nil, gains
         end
     end
+end
+
+-- ================= LA GRANDE CHASSE =================
+-- Une par semaine, en trois étapes, sans rien à accepter : trouver la piste
+-- dans une région, réussir trois chasses, puis abattre la bête, une élite
+-- dévoilée à la fin. Entamée, elle reste jusqu'à ce qu'on en vienne à bout.
+local ETAPES = { L("Étape 1 sur 3 — la piste"), L("Étape 2 sur 3 — la bande"), L("Étape 3 sur 3 — la bête") }
+local POINTS_GRANDE = 200
+
+function MHH_GrandeChasse()
+    local d, n = DB(), Niveau()
+    if not d then return end
+    local semaine, g = date("%Y-%W"), d.grandeChasse
+    if g and (g.semaine == semaine or (not g.fait and (g.etape > 1 or g.n > 0))) then return g end
+    local sac = {}
+    for _, e in ipairs(type(MHHuntData) == "table" and MHHuntData or {}) do
+        local niv, nom = e.niveau or 0, MHH_CLIENT_EN and (e.nomEn or e.nom) or (e.nom or e.nomEn)
+        if e.elite and nom and niv >= n - 6 and niv <= n and Accessible(CAMP[e.zoneEn or ""], niv)
+            and not (g and g.cible == nom) then
+            sac[#sac + 1] = { nom = nom, zone = MHH_CLIENT_EN and (e.zoneEn or e.zone) or e.zone }
+        end
+    end
+    if #sac == 0 then return end
+    local c = sac[math.random(#sac)]
+    d.grandeChasse = { semaine = semaine, etape = 1, n = 0, cible = c.nom, lieu = c.zone, zone = Region() or c.zone }
+    return d.grandeChasse
+end
+
+-- contenu de la fiche
+function MHH_FicheGrande(g)
+    if g.fait then
+        return { citation = "« " .. L("Ramenée. Le camp en parlera jusqu'à la prochaine. Reviens la semaine prochaine.") .. " »",
+            objectif = g.cible, lieu = g.lieu, points = POINTS_GRANDE, cadeau = L("Prime de la semaine") }
+    end
+    local f = { points = POINTS_GRANDE, cadeau = L("Prime de la semaine"), indice = L("La proie se dévoile à la dernière étape"),
+        citation = "« " .. L("Une par semaine, pas plus. Les légendes, ça se mérite, et ça se digère.") .. " »" }
+    if g.etape == 1 then
+        f.objectif = L("Abats un rare pour trouver sa piste, dans cette région : ") .. g.zone
+    elseif g.etape == 2 then
+        f.objectif = L("Réussis trois chasses pour la priver de ses alliés") .. "  (" .. g.n .. "/3)"
+    else
+        f.objectif, f.lieu, f.indice = L("La piste est chaude. Abats : ") .. g.cible, g.lieu, L("Une élite : viens à plusieurs si tu peux")
+    end
+    return f
+end
+function MHH_EtapeGrande(g) return ETAPES[g.etape] end
+
+-- à chaque prise de rare : renvoie les points si la bête tombe, et un message
+function MHH_AvancerGrande(nom, ctx)
+    local g = MHH_GrandeChasse()
+    if not g or g.fait or (ctx and ctx.boss) then return end
+    if g.etape == 1 then
+        if ctx.zone ~= g.zone and ctx.zoneBete ~= g.zone then return end
+        g.etape = 2
+    elseif g.etape == 2 then
+        g.n = g.n + 1
+        if g.n < 3 then return nil, L("LA GRANDE CHASSE") .. " : " .. g.n .. "/3" end
+        g.etape = 3
+    else
+        if not MHH_MemeBete(g.cible, nom) then return end
+        g.fait = date("%d/%m/%y")
+        return POINTS_GRANDE, L("Grande chasse accomplie") .. " : " .. g.cible
+    end
+    return nil, L("Grande chasse, étape franchie : ") .. ETAPES[g.etape]
 end

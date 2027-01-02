@@ -2940,7 +2940,7 @@ MHH_MISSIONS = {
     {
         id = "faux_mecanique", titre = L("La faux qui fauche"), pnj = "Hemet Nesingwary Jr.",
         citation = L("Une moissonneuse qui a appris à faucher autre chose que le blé. Les champs sentent l'huile et la peur. Débrouillez-la."),
-        cible = "Foe Reaper 4000", zone = "Marches de l'Ouest",
+        cible = "Foe Reaper 4000", zone = "Marches de l'Ouest", niveau = 20,
         condition = L("Immobile entre les épis… jusqu'à ce qu'on s'approche"),
         points = 150, recompense = L("Clé à molette du Junior (trophée)"),
         icone = "Trade_Engineering",
@@ -2950,6 +2950,18 @@ MHH_MISSIONS = {
 -- Appelée à chaque prise validée : la mission ACCEPTÉE seule compte. Le
 -- tableau et les conditions sont dans Missions.lua.
 function MHH_VerifierMissions(nom, ctx)
+    if DB and MHH_AvancerGrande then
+        local points, message = MHH_AvancerGrande(nom, ctx)
+        if points then
+            DB.points = DB.points + points
+            message = message .. " ! (+" .. points .. L(" points)")
+            ToastSucces("Interface\\Icons\\INV_Misc_Head_Dragon_01", L("Grande chasse accomplie"), DB.grandeChasse.cible)
+        end
+        if message then
+            DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[MH Hunt]|r |cffffc44c" .. message .. "|r")
+            if MHH_RaffraichirMissions then MHH_RaffraichirMissions() end
+        end
+    end
     if not (DB and DB.missionActive and MHH_AvancerMission) then return end
     local q, enCours, compte, gains = MHH_AvancerMission(nom, ctx)
     if q then
@@ -8253,6 +8265,25 @@ for i = 1, 3 do
     ui.sceau:SetPoint("CENTER", c, "TOPLEFT", 46, -72)
     ui.sceau:Hide()
 end
+-- ================= GRANDE CHASSE =================
+-- La chasse de la semaine, en trois étapes (Missions.lua) : rien à accepter
+local grande = CreateFrame("Frame", nil, missionsContenu, MHH_TEMPLATE_BACKDROP)
+grande:SetPoint("TOPLEFT", missionsContenu, "TOPLEFT", 0, -yMission)
+grande:SetSize(508, 118)
+grande.papier, grande.bande, grande.img = Affiche(grande)
+grande.papier:SetVertexColor(1, 0.95, 0.82)
+grande.titre = grande:CreateFontString(nil, "OVERLAY", "MHHFontHighlightSmall")
+grande.titre:SetPoint("LEFT", grande, "TOPLEFT", 14, -16)
+pcall(function() MHH_Police(grande.titre, 12.5, "", "titre") end)
+grande.etat = grande:CreateFontString(nil, "OVERLAY", "MHHFontHighlightSmall")
+grande.etat:SetPoint("RIGHT", grande, "TOPRIGHT", -14, -16)
+grande.corps = MHH_FicheMission(grande, 92, 404)
+grande.cadre = grande:CreateTexture(nil, "ARTWORK", nil, 6)
+grande.cadre:SetTexture("Interface\\AddOns\\MHHunt\\Textures\\UI\\avis_cadre.tga")
+grande.cadre:SetSize(74, 74)
+grande.cadre:SetPoint("CENTER", grande, "TOPLEFT", 43, -66)
+grande.etoiles = MHH_Etoiles(grande, 43, -106, 12, 11)
+MHH_CarteGrande = grande -- pour les essais
 -- ================= RUMEUR DE GUILDE =================
 -- Carte violette, sous la pile des missions : la mission cachée du jour
 -- (rang minimum requis — sous ce rang, seul un murmure s'affiche).
@@ -8300,6 +8331,7 @@ local function EmpilerMissions()
     for _, ui in ipairs(cartesMission) do
         if ui.offre then Placer(ui.carte, ui.corps, 118) end
     end
+    if grande.active then Placer(grande, grande.corps, 118) end
     Placer(rumeur, rumeurCorps, 108)
     missionsContenu:SetHeight(y)
 end
@@ -8328,7 +8360,7 @@ MHH_RaffraichirMissions = function()
             ui.accepterTxt:SetText("|cfff1e6cb" .. (acceptee and L("Abandonner") or L("Accepter la mission")) .. "|r")
             ui.accepter:Show()
         end
-        local niv = q.cible and MHH_NiveauDe(q.cible) or 0
+        local niv = q.niveau or q.cible and MHH_NiveauDe(q.cible) or 0
         ui.etoiles(q.etoiles or (niv > 0 and math.min(5, math.ceil(niv / 12))) or 2)
         -- Condition météo vérifiable : affichage en direct (client Forever)
         local meteoTxt = ""
@@ -8366,6 +8398,18 @@ MHH_RaffraichirMissions = function()
         ui.sceau:SetShown(faite and true or false)
         PortraitMission(ui.img, q.id) -- Textures/Missions/<id>.tga
         end
+    end
+    -- la grande chasse de la semaine
+    local g = MHH_GrandeChasse and MHH_GrandeChasse()
+    grande.active = g ~= nil
+    grande:SetShown(g ~= nil)
+    if g then
+        grande.titre:SetText("|cfff1e6cb" .. L("LA GRANDE CHASSE") .. "|r")
+        grande.etat:SetText(g.fait and (L("|cffa0ff50TERMINÉE ") .. g.fait .. "|r") or ("|cffffd98a" .. MHH_EtapeGrande(g) .. "|r"))
+        if g.fait then grande.bande:SetColorTexture(0.20, 0.33, 0.17, 1) else grande.bande:SetColorTexture(0.46, 0.27, 0.06, 1) end
+        grande.etoiles(5)
+        PortraitMission(grande.img, "grande_chasse")
+        grande.corps.Remplir(MHH_FicheGrande(g))
     end
     -- Rumeur de guilde : révélée au tirage du jour, « EN COURS » une fois
     -- acceptée ; sous le rang requis, seul un murmure verrouillé s'affiche.

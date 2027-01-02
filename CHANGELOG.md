@@ -2,8 +2,11 @@
 
 - Un défi facultatif sur les missions : sans perdre un point de vie, en moins de deux minutes, de nuit… Le relever rapporte moitié plus de points, le manquer n'empêche pas de réussir la mission
 - Quatre missions de plus au tableau : abattre un boss de donjon ou de raid, en abattre un sans aucune mort dans le groupe, vaincre un rare jamais vaincu, battre son record sur une bête déjà prise
+- Douze nouveaux dossiers du camp, chacun avec son souvenir : huit bêtes des niveaux 30 à 60, et quatre boss de donjon. L'étagère de la salle des trophées se tourne page par page
+- La grande chasse de la semaine, en trois étapes : trouver la piste, affaiblir la bande, abattre la bête, pour 200 points
 - Accomplir les trois missions du jour rapporte 50 points de plus
 - Fiches de mission : intitulés et textes sur la même ligne
+- Annonces à l'écran : les pointes et la rosace ne se déforment plus
 
 # MHHunt 0.13.0 — « La salle des trophées »
 
