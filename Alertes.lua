@@ -48,7 +48,10 @@ function MHH_PeindreAnnonce(f, o)
             t:SetShadowOffset(2, -2)
             return t
         end
-        R.plaque = Panneau("BACKGROUND", "annonce_plaque.tga")
+        R.plaque = Panneau("BACKGROUND", "plaque_unie.tga")
+        -- la rosace à part : elle reste ronde quelle que soit la hauteur
+        R.soleil = f:CreateTexture(nil, "BACKGROUND", nil, 1)
+        R.soleil:SetTexture(UI .. "plaque_soleil.tga")
         R.cadre = Panneau("BORDER", "annonce_cadre.tga")
         -- médaillon de la bête : à gauche, dans la plaque, sur fond clair
         local function Rond(couche, taille, fichier, niveau)
@@ -153,6 +156,10 @@ function MHH_PeindreAnnonce(f, o)
     end
     local bas = math.min(y - 24, -212)
     R.plaque:SetSize(600, -52 - bas)
+    local rond = math.min(220, -52 - bas)
+    R.soleil:SetSize(2 * rond, rond)
+    R.soleil:ClearAllPoints()
+    R.soleil:SetPoint("CENTER", R.plaque, "CENTER", 0, 0)
     R.cadre:SetSize(600, -52 - bas)
     f:SetSize(600, -bas)
     local milieu = math.floor((bas - 52) / 2)
@@ -268,14 +275,34 @@ local E
 local function PoserEngage()
     E = {}
     local orange = STYLES.traque.filet
-    local function Fond(couche, fichier)
-        local t = engage:CreateTexture(nil, couche)
-        t:SetAllPoints()
-        t:SetTexture(UI .. fichier)
-        return t
+    -- en trois morceaux : les deux pointes gardent leur forme, seul le
+    -- milieu s'étire
+    local BOUT = 92 / 1024
+    local function Trois(couche, fichier)
+        local m = {}
+        for i = 1, 3 do
+            m[i] = engage:CreateTexture(nil, couche)
+            m[i]:SetTexture(UI .. fichier)
+        end
+        m[1]:SetPoint("TOPLEFT")
+        m[1]:SetPoint("BOTTOMLEFT")
+        m[3]:SetPoint("TOPRIGHT")
+        m[3]:SetPoint("BOTTOMRIGHT")
+        m[2]:SetPoint("TOPLEFT", m[1], "TOPRIGHT")
+        m[2]:SetPoint("BOTTOMRIGHT", m[3], "BOTTOMLEFT")
+        m[1]:SetTexCoord(0, BOUT, 0, 1)
+        m[2]:SetTexCoord(BOUT, 1 - BOUT, 0, 1)
+        m[3]:SetTexCoord(1 - BOUT, 1, 0, 1)
+        return {
+            Bouts = function(_, h) m[1]:SetWidth(92 * h / 256) m[3]:SetWidth(92 * h / 256) end,
+            SetVertexColor = function(_, r, v, b) for i = 1, 3 do m[i]:SetVertexColor(r, v, b) end end,
+        }
     end
-    Fond("BACKGROUND", "annonce_plaque.tga")
-    E.cadre = Fond("BORDER", "annonce_cadre.tga")
+    E.plaque = Trois("BACKGROUND", "plaque_unie.tga")
+    E.soleil = engage:CreateTexture(nil, "BACKGROUND", nil, 1)
+    E.soleil:SetTexture(UI .. "plaque_soleil.tga")
+    E.soleil:SetPoint("CENTER")
+    E.cadre = Trois("BORDER", "annonce_cadre.tga")
     local function Rond(couche, taille, fichier, niveau)
         local t = engage:CreateTexture(nil, couche, nil, niveau or 0)
         t:SetSize(taille, taille)
@@ -316,7 +343,11 @@ local function Composer(doux, taille)
     E.icone:ClearAllPoints()
     E.icone:SetPoint("CENTER", engage, "LEFT", doux and 44 or 36, 0)
     -- la plaque est dessinée en 4 pour 1 : on garde ses proportions
-    engage:SetHeight(doux and math.min(70, math.max(62, engage:GetWidth() / 4)) or 56)
+    local h = doux and math.min(70, math.max(62, engage:GetWidth() / 4)) or 56
+    engage:SetHeight(h)
+    E.plaque:Bouts(h)
+    E.cadre:Bouts(h)
+    E.soleil:SetSize(2 * h, h)
     E.titre:ClearAllPoints()
     E.titre:SetPoint("CENTER", engage, "CENTER", x, doux and 10 or 8)
     E.nom:ClearAllPoints()
@@ -517,7 +548,7 @@ do
         if not f then return end
         if not rappelPlaque then
             if not actif then return end
-            rappelPlaque = Plaque(f, "annonce_plaque.tga", "BORDER", 0)
+            rappelPlaque = Plaque(f, "plaque_unie.tga", "BORDER", 0)
             rappelCadre = Plaque(f, "annonce_cadre.tga", "BORDER", 1, DORE)
         end
         rappelPlaque:SetShown(actif and true or false)
